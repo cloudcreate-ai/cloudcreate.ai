@@ -282,7 +282,7 @@ const translations = {
       imageFavicon:
         'Page: “Favicon generator” ({{currentUrl}}). Purpose: from one image, export multiple icon sizes. Explain typical web use, ask what they need. Options snapshot: {{optionsSummary}}, files {{fileCount}}. Link: `sizes` = comma pixel list; `ico` 0|1. Reply in the user’s language.',
       imagePlaystore:
-        'Page: “Play Store 512×512 icon” ({{currentUrl}}). Purpose: one compliant icon export. Remind the store rule (512 PNG, etc.). Options {{optionsSummary}}, files {{fileCount}}. This page has no option sync in the URL—share path only. Do not “output” a fake icon in chat. Reply in the user’s language.',
+        'Page: “Play Store 512×512 icon” ({{currentUrl}}). Purpose: one compliant icon export. Remind the store rule (512×512 PNG, sRGB, at most 1024 KB). Options {{optionsSummary}}, files {{fileCount}}. This page has no option sync in the URL—share path only. Do not “output” a fake icon in chat. Reply in the user’s language.',
       imageAppstore:
         'Page: “App Store 1024×1024 icon” ({{currentUrl}}). Purpose: one compliant marketing icon. Remind 1024, square, no transparency as applicable. {{optionsSummary}}, files {{fileCount}}. No URL options—path only. No fake image output in chat. Reply in the user’s language.',
       imagePreview:
@@ -631,11 +631,14 @@ const translations = {
       desc: '512×512 Play Store icon from any artwork—square crop, compliant export in the browser.',
       steps: 'Steps:',
       step1: 'Upload source image (any ratio, will be center-cropped to square)',
-      step2: 'Generate and download 512×512 PNG',
-      spec: 'Google Play requires: 512×512 px, PNG, 32-bit, full square.',
+      step2: 'Generate and download a 512×512 sRGB PNG (max 1024 KB)',
+      spec: 'Google Play requires: 512×512 px, 32-bit PNG, sRGB, full square, at most 1024 KB.',
+      specLink: 'Google Play icon design specifications',
       sourceImage: 'Source image',
       generate: 'Generate',
       results: 'Results',
+      errTooLarge: 'This image is still larger than 1024 KB after compression, so it cannot be saved as a Play icon. Try a simpler image.',
+      errGenerate: 'Could not generate the icon.',
     },
     appstore: {
       title: 'App Store Icon Generator',
@@ -1248,7 +1251,7 @@ const translations = {
       imageFavicon:
         '「Favicon 生成」页（{{currentUrl}}）。用途：一图多尺寸图标。说明常见用途。选项 {{optionsSummary}}，文件 {{fileCount}}。参数：`sizes`、`ico`。回复语言与用户一致即可。',
       imagePlaystore:
-        '「Play 512 图标」页（{{currentUrl}}）。用途：按商店要求导出单张图标。{{optionsSummary}}，{{fileCount}}。本页无 URL 项，仅分享路径。勿在聊天里当真的图标交付。回复语言与用户一致即可。',
+        '「Play 512 图标」页（{{currentUrl}}）。用途：按商店要求导出单张图标。提醒要求：512×512 PNG、sRGB、不超过 1024 KB。{{optionsSummary}}，{{fileCount}}。本页无 URL 项，仅分享路径。勿在聊天里当真的图标交付。回复语言与用户一致即可。',
       imageAppstore:
         '「App 1024 图标」页（{{currentUrl}}）。用途：营销用方形图标。{{optionsSummary}}，{{fileCount}}。无 URL 项。回复语言与用户一致即可。',
       imagePreview:
@@ -1569,11 +1572,14 @@ const translations = {
       desc: '导出 512×512 Play 商店图标，居中裁方，浏览器内完成合规尺寸。',
       steps: '步骤：',
       step1: '上传源图片（任意比例，将居中裁剪为正方形）',
-      step2: '生成并下载 512×512 PNG',
-      spec: 'Google Play 要求：512×512 px，PNG，32 位，完整正方形。',
+      step2: '生成并下载 512×512 sRGB PNG（最大 1024 KB）',
+      spec: 'Google Play 要求：512×512 px，32 位 PNG，sRGB，完整正方形，不超过 1024 KB。',
+      specLink: 'Google Play 图标设计规范',
       sourceImage: '源图片',
       generate: '生成',
       results: '结果',
+      errTooLarge: '压缩后仍超过 1024 KB，无法作为 Play 图标保存。请换一张更简单的图片。',
+      errGenerate: '无法生成图标。',
     },
     appstore: {
       title: 'App Store 图标生成',

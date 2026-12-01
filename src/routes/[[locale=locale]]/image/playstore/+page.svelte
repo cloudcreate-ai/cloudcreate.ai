@@ -4,7 +4,7 @@
    */
   import { t } from '$lib/i18n.js';
   import { filterImageFiles, downloadBlob } from '$lib/batchHelpers.js';
-  import { generatePlayStoreIcon } from '$lib/playStoreIcon.js';
+  import { generatePlayStoreIcon, PLAY_ICON_TOO_LARGE } from '$lib/playStoreIcon.js';
   import { getImageDimensions } from '$lib/imageProcessor.js';
   import { formatFileSize } from '$lib/imageProcessor.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
@@ -29,7 +29,7 @@
       templateKey: 'agentPrompt.imagePlaystore',
       getParams: () => ({
         currentUrl: get(page).url.href,
-        optionsSummary: '512×512 PNG center-crop',
+        optionsSummary: '512×512 sRGB PNG, center-crop, max 1024KB',
         fileCount: sourceFile ? '1' : '0',
       }),
     });
@@ -68,7 +68,7 @@
         previewUrl: URL.createObjectURL(r.blob),
       };
     } catch (e) {
-      error = e.message || 'Generate failed';
+      error = e?.code === PLAY_ICON_TOO_LARGE ? t('playstore.errTooLarge') : e?.message || t('playstore.errGenerate');
     } finally {
       processing = false;
     }
@@ -89,6 +89,10 @@
     previewOpen = false;
   }
 
+  /** Android 开发者文档中的 Play 列表图标规格（512×512） */
+  const PLAY_ICON_SPEC_URL =
+    'https://developer.android.com/distribute/google-play/resources/icon-design-specifications';
+
   function openPreview() {
     if (!result || !sourcePreviewUrl || !sourceFile) return;
     previewOpen = true;
@@ -104,7 +108,12 @@
       <li>{t('playstore.step1')}</li>
       <li>{t('playstore.step2')}</li>
     </ol>
-    <p class="text-xs text-surface-500-500 mb-4">{t('playstore.spec')}</p>
+    <p class="text-xs text-surface-500-500 mb-4">
+      {t('playstore.spec')}
+      <a class="ml-2 text-primary-500" href={PLAY_ICON_SPEC_URL} target="_blank" rel="noopener noreferrer">
+        {t('playstore.specLink')}
+      </a>
+    </p>
   </section>
 
   <section class="workspace-content-block">
@@ -149,7 +158,7 @@
         <div class="flex flex-col gap-1">
           <span class="text-sm font-medium">{result.name}</span>
           <span class="text-xs text-surface-500-500">{formatFileSize(result.blob.size)}</span>
-          <span class="text-xs text-surface-500-500">512×512 PNG</span>
+          <span class="text-xs text-surface-500-500">512×512 PNG · sRGB</span>
         </div>
       </div>
     </section>
