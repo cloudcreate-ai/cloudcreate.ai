@@ -66,7 +66,6 @@
   }
 
   $effect(() => {
-    void inputText;
     return registerAgentPrompt({
       templateKey: 'agentPrompt.cssBeautify',
       getParams: () => ({ currentUrl: get(page).url.href }),

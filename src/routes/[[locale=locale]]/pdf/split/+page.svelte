@@ -4,10 +4,12 @@
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
+  import { get } from 'svelte/store';
   import { ACCEPT_PDF } from '$lib/fileConstants.js';
   import { t } from '$lib/i18n.js';
   import { formatFileSize } from '$lib/imageProcessor.js';
   import { downloadBlob } from '$lib/batchHelpers.js';
+  import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
@@ -29,6 +31,7 @@
   let sourceBuffer = $state(/** @type {ArrayBuffer | null} */ (null));
   let totalPages = $state(0);
   let pageRange = $state('');
+  let selectionCleared = $state(false);
   let splitPages = $state(/** @type {number[]} */ ([]));
   let outputBlob = $state(/** @type {Blob | null} */ (null));
   let outputName = $state('split-pages.zip');
@@ -36,7 +39,10 @@
   let processing = $state(false);
   let error = $state('');
   let progressLabel = $state('');
-  let PDFDocumentRef = null;
+  let progressCurrent = $state(0);
+  let progressTotal = $state(0);
+  /** @type {typeof import('@cloudcreate/core/pdf') | null} */
+  let pdfCoreRef = null;
 
   function mapRangeError(err) {
     if (err?.message === PAGE_RANGE_ERROR_INVALID) return t('pdfSplit.invalidRange');
@@ -60,47 +66,51 @@
     return () => clearTimeout(timer);
   });
 
+  $effect(() => {
+    void sourceFile;
+    void pageRange;
+    void totalPages;
+    return registerAgentPrompt({
+      templateKey: 'agentPrompt.pdfSplit',
+      getParams: () => ({
+        currentUrl: get(page).url.href,
+        fileName: sourceFile?.name || '—',
+        pageRange: String(pageRange || '').trim() || 'all',
+        totalPages: String(totalPages),
+      }),
+    });
+  });
+
   onMount(async () => {
-    const mod = await import('pdf-lib');
-    PDFDocumentRef = mod.PDFDocument;
-    pdfReady = true;
+    try {
+      pdfCoreRef = await import('@cloudcreate/core/pdf');
+      pdfReady = true;
+    } catch (err) {
+      console.error(err);
+      error = t('pdfViewer.loadError');
+    }
   });
 
   $effect(() => {
-    const buffer = sourceBuffer;
-    const pages = pageRange;
-    if (!buffer || !PDFDocumentRef) {
-      totalPages = 0;
+    if (!sourceBuffer || totalPages <= 0) {
       splitPages = [];
       return;
     }
-    let active = true;
-    (async () => {
-      try {
-        const pdfDoc = await PDFDocumentRef.load(buffer.slice(0), { updateMetadata: false });
-        const count = pdfDoc.getPageCount();
-        const nextPages = parsePageRangeSpec(pages, count, { empty: 'all' });
-        if (!active) return;
-        totalPages = count;
-        splitPages = nextPages;
-        error = '';
-      } catch (err) {
-        if (!active) return;
-        splitPages = [];
-        try {
-          const pdfDoc = await PDFDocumentRef.load(buffer.slice(0), { updateMetadata: false });
-          totalPages = pdfDoc.getPageCount();
-        } catch {
-          totalPages = 0;
-        }
-        if (String(pages || '').trim()) {
-          error = mapRangeError(err);
-        }
+    const trimmed = String(pageRange || '').trim();
+    if (!trimmed && selectionCleared) {
+      splitPages = [];
+      error = '';
+      return;
+    }
+    try {
+      splitPages = parsePageRangeSpec(trimmed, totalPages, { empty: 'all' });
+      error = '';
+    } catch (err) {
+      splitPages = [];
+      if (trimmed) {
+        error = mapRangeError(err);
       }
-    })();
-    return () => {
-      active = false;
-    };
+    }
   });
 
   function clearFile() {
@@ -108,16 +118,19 @@
     sourceBuffer = null;
     totalPages = 0;
     pageRange = '';
+    selectionCleared = false;
     splitPages = [];
     outputBlob = null;
     outputName = 'split-pages.zip';
     error = '';
     progressLabel = '';
+    progressCurrent = 0;
+    progressTotal = 0;
   }
 
   async function handleFiles(files) {
     const f = files?.[0];
-    if (!f) return;
+    if (!f || !pdfCoreRef) return;
     const ok = f.type === 'application/pdf' || f.name?.toLowerCase().endsWith('.pdf');
     if (!ok) {
       error = t('pdfViewer.invalidFile');
@@ -127,56 +140,87 @@
     error = '';
     outputBlob = null;
     progressLabel = '';
-    sourceFile = f;
-    sourceBuffer = await f.arrayBuffer();
-    const pdfDoc = await PDFDocumentRef.load(sourceBuffer, { updateMetadata: false });
-    totalPages = pdfDoc.getPageCount();
+    selectionCleared = false;
 
-    const initialRange = String(pageRange || '').trim();
-    if (initialRange) {
-      try {
-        parsePageRangeSpec(initialRange, totalPages, { empty: 'all' });
-      } catch {
-        pageRange = '';
+    try {
+      const buffer = await f.arrayBuffer();
+      const info = await pdfCoreRef.getPdfInfo(buffer.slice(0), { maxPages: 1 });
+      sourceFile = f;
+      sourceBuffer = buffer;
+      totalPages = info.numPages;
+
+      const initialRange = String(pageRange || '').trim();
+      if (initialRange) {
+        try {
+          parsePageRangeSpec(initialRange, totalPages, { empty: 'all' });
+        } catch {
+          pageRange = '';
+        }
       }
-    }
 
-    const base = f.name.replace(/\.pdf$/i, '') || 'document';
-    outputName = `${base}-split.zip`;
+      const base = f.name.replace(/\.pdf$/i, '') || 'document';
+      outputName = `${base}-split.zip`;
+    } catch (err) {
+      console.error(err);
+      clearFile();
+      error = t('pdfViewer.loadError');
+    }
   }
 
   function handleSelectionChange(nextPages) {
-    pageRange = nextPages.length >= totalPages ? '' : pageRangeFromPages(nextPages);
+    if (!nextPages.length) {
+      selectionCleared = true;
+      pageRange = '';
+    } else {
+      selectionCleared = false;
+      pageRange = nextPages.length >= totalPages ? '' : pageRangeFromPages(nextPages);
+    }
     outputBlob = null;
     error = '';
   }
 
+  function handleRangeInput() {
+    selectionCleared = false;
+    outputBlob = null;
+  }
+
   async function runSplit() {
-    if (!sourceBuffer) {
+    if (!pdfCoreRef || !sourceBuffer) {
       error = t('pdfSplit.needFile');
+      return;
+    }
+    if (!splitPages.length) {
+      error = t('pdfSplit.invalidRange');
       return;
     }
 
     processing = true;
     error = '';
     outputBlob = null;
+    progressCurrent = 0;
+    progressTotal = splitPages.length;
     progressLabel = t('common.processing');
 
     try {
       const base = (sourceFile?.name || 'document').replace(/\.pdf$/i, '') || 'document';
-      const sourceDoc = await PDFDocumentRef.load(sourceBuffer.slice(0), { updateMetadata: false });
-      const selectedPages = parsePageRangeSpec(String(pageRange || '').trim(), sourceDoc.getPageCount(), { empty: 'all' });
+      const targetPages = [...splitPages];
+      const result = await pdfCoreRef.splitPdfPages(sourceBuffer.slice(0), {
+        pageNumbers: targetPages,
+        prefix: base,
+        onProgress: async ({ current, total }) => {
+          progressCurrent = current;
+          progressTotal = total;
+          progressLabel = `${t('pdfViewer.page')} ${current} ${t('pdfViewer.of')} ${total}`;
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        },
+      });
       const zip = new JSZip();
-      for (const pageNumber of selectedPages) {
-        const outDoc = await PDFDocumentRef.create();
-        const [copiedPage] = await outDoc.copyPages(sourceDoc, [pageNumber - 1]);
-        outDoc.addPage(copiedPage);
-        const bytes = await outDoc.save();
-        zip.file(`${base}-p${String(pageNumber).padStart(3, '0')}.pdf`, bytes);
+      for (const item of result.documents) {
+        zip.file(item.name, item.buffer);
       }
       const blob = await zip.generateAsync({ type: 'blob' });
       outputBlob = blob;
-      splitPages = selectedPages;
+      splitPages = result.splitPages;
       progressLabel = t('pdfSplit.done');
     } catch (err) {
       console.error(err);
@@ -229,6 +273,7 @@
             class="input preset-outlined-surface-200-800"
             type="text"
             bind:value={pageRange}
+            oninput={handleRangeInput}
             placeholder={t('pdfSplit.pageRangePlaceholder')}
             disabled={!sourceBuffer || processing}
           />
@@ -292,7 +337,12 @@
 
   {#if processing && progressLabel}
     <div class="mb-4">
-      <ProgressBar indeterminate label={progressLabel} />
+      <ProgressBar
+        value={progressCurrent}
+        max={progressTotal || 1}
+        indeterminate={progressTotal === 0}
+        label={progressLabel}
+      />
     </div>
   {/if}
 

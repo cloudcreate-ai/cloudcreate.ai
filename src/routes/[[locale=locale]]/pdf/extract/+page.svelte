@@ -3,10 +3,12 @@
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
+  import { get } from 'svelte/store';
   import { ACCEPT_PDF } from '$lib/fileConstants.js';
   import { t } from '$lib/i18n.js';
   import { formatFileSize } from '$lib/imageProcessor.js';
   import { downloadBlob } from '$lib/batchHelpers.js';
+  import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
@@ -37,7 +39,8 @@
   let error = $state('');
   let progressLabel = $state('');
 
-  let PDFDocumentRef = null;
+  /** @type {typeof import('@cloudcreate/core/pdf') | null} */
+  let pdfCoreRef = null;
 
   function mapRangeError(err) {
     if (err?.message === PAGE_RANGE_ERROR_EMPTY) return t('pdfExtract.needPages');
@@ -77,10 +80,29 @@
     }
   });
 
+  $effect(() => {
+    void sourceFile;
+    void pageRange;
+    void totalPages;
+    return registerAgentPrompt({
+      templateKey: 'agentPrompt.pdfExtract',
+      getParams: () => ({
+        currentUrl: get(page).url.href,
+        fileName: sourceFile?.name || '—',
+        pageRange: String(pageRange || '').trim() || '—',
+        totalPages: String(totalPages),
+      }),
+    });
+  });
+
   onMount(async () => {
-    const mod = await import('pdf-lib');
-    PDFDocumentRef = mod.PDFDocument;
-    pdfReady = true;
+    try {
+      pdfCoreRef = await import('@cloudcreate/core/pdf');
+      pdfReady = true;
+    } catch (err) {
+      console.error(err);
+      error = t('pdfViewer.loadError');
+    }
   });
 
   function clearFile() {
@@ -97,7 +119,7 @@
 
   async function handleFiles(files) {
     const f = files?.[0];
-    if (!f) return;
+    if (!f || !pdfCoreRef) return;
     const ok = f.type === 'application/pdf' || f.name?.toLowerCase().endsWith('.pdf');
     if (!ok) {
       error = t('pdfViewer.invalidFile');
@@ -107,24 +129,32 @@
     error = '';
     outputBlob = null;
     progressLabel = '';
-    sourceFile = f;
-    sourceBuffer = await f.arrayBuffer();
-    const pdfDoc = await PDFDocumentRef.load(sourceBuffer, { updateMetadata: false });
-    totalPages = pdfDoc.getPageCount();
 
-    const initialRange = String(pageRange || '').trim();
-    if (initialRange) {
-      try {
-        parsePageRangeSpec(initialRange, totalPages);
-      } catch {
+    try {
+      const buffer = await f.arrayBuffer();
+      const info = await pdfCoreRef.getPdfInfo(buffer.slice(0), { maxPages: 1 });
+      sourceFile = f;
+      sourceBuffer = buffer;
+      totalPages = info.numPages;
+
+      const initialRange = String(pageRange || '').trim();
+      if (initialRange) {
+        try {
+          parsePageRangeSpec(initialRange, totalPages);
+        } catch {
+          pageRange = '1';
+        }
+      } else {
         pageRange = '1';
       }
-    } else {
-      pageRange = '1';
-    }
 
-    const base = f.name.replace(/\.pdf$/i, '') || 'document';
-    outputName = `${base}-extract.pdf`;
+      const base = f.name.replace(/\.pdf$/i, '') || 'document';
+      outputName = `${base}-extract.pdf`;
+    } catch (err) {
+      console.error(err);
+      clearFile();
+      error = t('pdfViewer.loadError');
+    }
   }
 
   function handleSelectionChange(nextPages) {
@@ -133,8 +163,12 @@
     error = '';
   }
 
+  function handleRangeInput() {
+    outputBlob = null;
+  }
+
   async function runExtract() {
-    if (!PDFDocumentRef || !sourceBuffer) {
+    if (!pdfCoreRef || !sourceBuffer) {
       error = t('pdfExtract.needFile');
       return;
     }
@@ -153,17 +187,8 @@
     outputBlob = null;
 
     try {
-      const sourceDoc = await PDFDocumentRef.load(sourceBuffer.slice(0), { updateMetadata: false });
-      const outDoc = await PDFDocumentRef.create();
-      const copiedPages = await outDoc.copyPages(
-        sourceDoc,
-        pageNumbers.map((pageNumber) => pageNumber - 1),
-      );
-      for (const copiedPage of copiedPages) {
-        outDoc.addPage(copiedPage);
-      }
-      const bytes = await outDoc.save();
-      outputBlob = new Blob([bytes], { type: 'application/pdf' });
+      const result = await pdfCoreRef.extractPdfPages(sourceBuffer.slice(0), { pageNumbers });
+      outputBlob = new Blob([result.buffer], { type: 'application/pdf' });
       progressLabel = t('pdfExtract.done');
     } catch (err) {
       console.error(err);
@@ -216,6 +241,7 @@
             class="input preset-outlined-surface-200-800"
             type="text"
             bind:value={pageRange}
+            oninput={handleRangeInput}
             placeholder={t('pdfExtract.pageRangePlaceholder')}
             disabled={!sourceBuffer || processing}
           />

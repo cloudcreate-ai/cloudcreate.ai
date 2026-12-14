@@ -215,6 +215,9 @@ const translations = {
         markdown: 'Markdown: write with a live local preview.',
         table: 'Table: open or preview tabular data and convert formats locally.',
         pdf: 'PDF: read, page through, and zoom locally in the browser.',
+        pdfMerge: 'PDF merge: combine and reorder multiple PDF files locally in the browser.',
+        pdfSplit: 'PDF split: split a PDF into individual single-page PDFs (ZIP) in the browser.',
+        pdfExtract: 'PDF extract: pick specific pages or ranges into a new PDF in the browser.',
         pdfCompress: 'PDF compress: make a smaller PDF in the browser (quality tradeoffs on the page).',
         workflow: 'Simple workflow: chain image steps (load → process → export) in the browser.',
         workflowAdvanced: 'Advanced workflow: build and run a node graph for image pipelines in the browser.',
@@ -297,6 +300,12 @@ const translations = {
         'Page: “Table preview & convert” ({{currentUrl}}). Purpose: open tabular data and convert format in-browser. Section hash {{section}}, target format {{outputFormat}}, file {{fileName}}, about {{rows}}×{{cols}}. Ask their export goal. Do not re-host their data in chat. Link: `fmt`/`format`/`out` = csv|tsv|xlsx|json. Reply in the user’s language.',
       pdf:
         'Page: “PDF preview” ({{currentUrl}}). Purpose: read page-by-page, zoom, locally. File name (if any): {{fileName}}. Guide how to use the viewer; do not re-render the PDF in chat. Link: `pg`/`page`, `z`/`scale` ~0.5–2. Reply in the user’s language.',
+      pdfMerge:
+        'Page: “PDF merge” ({{currentUrl}}). Purpose: combine multiple PDFs and drag to reorder them locally in the browser. Files queued: {{fileCount}}, total pages: {{totalPages}}. Guide them to reorder/merge on the page; do not merge PDFs in chat. No query prefill (path only). Reply in the user’s language.',
+      pdfSplit:
+        'Page: “PDF split” ({{currentUrl}}). Purpose: split one PDF into single-page PDF files packed in a ZIP locally. File: {{fileName}}, page range: {{pageRange}}, total pages: {{totalPages}}. Help them write valid page ranges (empty = all pages); do not split PDFs in chat. Link: `pages` or `p` (e.g. `1-3,5`). Reply in the user’s language.',
+      pdfExtract:
+        'Page: “PDF extract” ({{currentUrl}}). Purpose: extract selected pages or ranges into one new PDF locally. File: {{fileName}}, page range: {{pageRange}}, total pages: {{totalPages}}. Help them pick ranges/pages on the page; do not extract PDFs in chat. Link: `pages` or `p` (e.g. `1-3,5`). Reply in the user’s language.',
       pdfCompress:
         'Page: “PDF compress (browser)” ({{currentUrl}}). Purpose: smaller PDF by rasterization—good for share, not print masters. File {{fileName}}. Settings: {{settingsSummary}}. Explain tradeoffs; do not “recompress” the PDF in chat. Link: `rs`/`rscale`, `jq`/`jpegQ`, `pf`/`imgfmt` jpeg|png. Reply in the user’s language.',
       workflow:
@@ -824,6 +833,7 @@ const translations = {
       moveUp: 'Move up',
       moveDown: 'Move down',
       removeFile: 'Remove file',
+      pagesUnit: 'pages',
     },
     pdfSplit: {
       title: 'PDF Split',
@@ -873,6 +883,8 @@ const translations = {
       compareHint:
         'Raster preview at the same on-screen zoom. Other pages are not shown; use download for the full PDF.',
       previewError: 'Could not build comparison preview.',
+      largerThanOriginal:
+        'The output is larger than the original—try lowering the raster scale or using JPEG with a lower quality.',
     },
     styleGuide: {
       title: 'Style & Component Guide',
@@ -1188,6 +1200,9 @@ const translations = {
         markdown: '「Markdown 预览」：边写边本地预览。',
         table: '「表格工具」：打开或预览表格数据并在本机转换格式。',
         pdf: '「PDF 预览」：在浏览器里本地翻页与缩放阅读。',
+        pdfMerge: '「PDF 合并」：在浏览器里本地合并多个 PDF 并拖拽排序。',
+        pdfSplit: '「PDF 拆分」：在浏览器里将 PDF 按页拆分为单页 PDF 并打包下载。',
+        pdfExtract: '「PDF 提取页面」：在浏览器里按页码或范围提取页面生成新 PDF。',
         pdfCompress: '「PDF 压缩」：在浏览器里生成更小的 PDF（页面上有质量说明）。',
         workflow: '「简易工作流」：在浏览器里把多步图片处理串成一条流水线。',
         workflowAdvanced: '「高级工作流」：用节点图编排并本地执行图片管线。',
@@ -1266,6 +1281,12 @@ const translations = {
         '「表格预览与转换」页（{{currentUrl}}）。用途：看表与导格式。区段 {{section}}，目标 {{outputFormat}}，文件 {{fileName}}，约 {{rows}}×{{cols}}。勿在聊天里托管其数据。参数：`fmt`/`format`/`out` = csv|tsv|xlsx|json。回复语言与用户一致即可。',
       pdf:
         '「PDF 预览」页（{{currentUrl}}）。用途：本地翻页与缩放。文件：{{fileName}}。教如何用控件，勿在聊天“渲染 PDF”。参数：`pg`、`z` 等。回复语言与用户一致即可。',
+      pdfMerge:
+        '「PDF 合并」页（{{currentUrl}}）。用途：在浏览器中合并多个 PDF 并拖拽调整顺序。已选文件：{{fileCount}}，总页数：{{totalPages}}。引导用户在页内排序并合并，勿在聊天里代合并 PDF。无 URL 预填（仅路径）。回复语言与用户一致即可。',
+      pdfSplit:
+        '「PDF 拆分」页（{{currentUrl}}）。用途：将单个 PDF 拆分为多个单页 PDF 并打包为 ZIP（本地处理）。文件：{{fileName}}，页码范围：{{pageRange}}，总页数：{{totalPages}}。可帮用户核对页码语法（留空=拆分全部页），勿在聊天里代拆分。参数：`pages` 或 `p`（如 `1-3,5`）。回复语言与用户一致即可。',
+      pdfExtract:
+        '「PDF 提取页面」页（{{currentUrl}}）。用途：按指定页码或范围提取页面并生成新 PDF（本地处理）。文件：{{fileName}}，页码范围：{{pageRange}}，总页数：{{totalPages}}。可帮用户确定页码范围并引导在页内提取，勿在聊天里代提取。参数：`pages` 或 `p`（如 `1-3,5`）。回复语言与用户一致即可。',
       pdfCompress:
         '「PDF 压缩」页（{{currentUrl}}）。用途：栅格化方式减小体积。文件 {{fileName}}。设置：{{settingsSummary}}。说清取舍，勿在对话里当压缩服务。参数：`rs`、`jq`、`pf` 等。回复语言与用户一致即可。',
       workflow:
@@ -1765,6 +1786,7 @@ const translations = {
       moveUp: '上移',
       moveDown: '下移',
       removeFile: '移除文件',
+      pagesUnit: '页',
     },
     pdfSplit: {
       title: 'PDF 拆分',
@@ -1812,6 +1834,7 @@ const translations = {
       compareTitle: '第 1 页对比（原稿 / 输出）',
       compareHint: '同倍率栅格预览，仅展示首页；完整文档请下载后查看。',
       previewError: '无法生成对比预览。',
+      largerThanOriginal: '压缩后体积不降反增，建议调低栅格倍率或改用较低质量的 JPEG 重试。',
     },
     styleGuide: {
       title: '样式与组件指引',

@@ -4,6 +4,7 @@
   import { t } from '$lib/i18n.js';
 
   let {
+    pdfDoc = null,
     fileBuffer = null,
     totalPages = 0,
     currentPage = 1,
@@ -16,7 +17,20 @@
   let loadError = $state('');
   let loadingThumbnails = $state(false);
   let thumbnails = $state(/** @type {Array<{ pageNumber: number, src: string, loading: boolean }>} */ ([]));
+  let listRef = $state(/** @type {HTMLElement | null} */ (null));
   let renderToken = 0;
+
+  /** @type {any} */
+  let activeDoc = null;
+  let ownsActiveDoc = false;
+  let docReadyToken = 0;
+  let renderingQueueActive = false;
+  /** @type {Set<number>} */
+  const queuedPages = new Set();
+  /** @type {Set<number>} */
+  const renderedPages = new Set();
+  /** @type {HTMLCanvasElement | null} */
+  let sharedCanvas = null;
 
   function makeEmptyThumbnails(pageCount) {
     return Array.from({ length: Math.max(0, pageCount) }, (_, idx) => ({
@@ -24,6 +38,83 @@
       src: '',
       loading: false,
     }));
+  }
+
+  function enqueuePageRender(pageNumber) {
+    if (!activeDoc || renderedPages.has(pageNumber) || queuedPages.has(pageNumber)) return;
+    if (pageNumber < 1 || pageNumber > totalPages) return;
+    queuedPages.add(pageNumber);
+    const idx = pageNumber - 1;
+    if (thumbnails[idx] && !thumbnails[idx].src && !thumbnails[idx].loading) {
+      thumbnails[idx].loading = true;
+    }
+    void drainRenderQueue();
+  }
+
+  async function drainRenderQueue() {
+    if (renderingQueueActive || !activeDoc) return;
+    const token = docReadyToken;
+    renderingQueueActive = true;
+    loadingThumbnails = true;
+
+    try {
+      if (!sharedCanvas) sharedCanvas = document.createElement('canvas');
+      const context = sharedCanvas.getContext('2d', { alpha: false });
+      if (!context) return;
+
+      while (queuedPages.size > 0 && token === docReadyToken && activeDoc) {
+        const nextIter = queuedPages.values().next();
+        const pageNumber = nextIter.value;
+        queuedPages.delete(pageNumber);
+        if (renderedPages.has(pageNumber)) continue;
+
+        try {
+          const pdfPage = await activeDoc.getPage(pageNumber);
+          if (token !== docReadyToken) {
+            pdfPage.cleanup?.();
+            break;
+          }
+          const viewport = pdfPage.getViewport({ scale: 1 });
+          const scale = Math.min(132 / viewport.width, 172 / viewport.height);
+          const renderViewport = pdfPage.getViewport({ scale: Math.max(scale, 0.18) });
+
+          sharedCanvas.width = Math.max(1, Math.floor(renderViewport.width));
+          sharedCanvas.height = Math.max(1, Math.floor(renderViewport.height));
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, sharedCanvas.width, sharedCanvas.height);
+
+          await pdfPage.render({
+            canvasContext: context,
+            viewport: renderViewport,
+          }).promise;
+          const src = sharedCanvas.toDataURL('image/jpeg', 0.82);
+          pdfPage.cleanup?.();
+
+          if (token !== docReadyToken) break;
+          renderedPages.add(pageNumber);
+          const idx = pageNumber - 1;
+          if (thumbnails[idx]) {
+            thumbnails[idx].src = src;
+            thumbnails[idx].loading = false;
+          }
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        } catch (err) {
+          if (token === docReadyToken) {
+            const idx = pageNumber - 1;
+            if (thumbnails[idx]) thumbnails[idx].loading = false;
+            console.error(err);
+          }
+        }
+      }
+    } finally {
+      renderingQueueActive = false;
+      if (token === docReadyToken) {
+        loadingThumbnails = queuedPages.size > 0;
+        if (queuedPages.size > 0 && activeDoc) {
+          void drainRenderQueue();
+        }
+      }
+    }
   }
 
   onMount(async () => {
@@ -44,10 +135,7 @@
   });
 
   $effect(() => {
-    thumbnails = makeEmptyThumbnails(totalPages);
-  });
-
-  $effect(() => {
+    const externalDoc = pdfDoc;
     const buffer = fileBuffer;
     const pageCount = totalPages;
     const ready = pdfReady;
@@ -55,11 +143,35 @@
 
     renderToken += 1;
     const currentToken = renderToken;
+    docReadyToken = currentToken;
+    queuedPages.clear();
+    renderedPages.clear();
 
-    if (!buffer || !pageCount) {
+    if (activeDoc && ownsActiveDoc) {
+      activeDoc.destroy?.();
+    }
+    activeDoc = null;
+    ownsActiveDoc = false;
+
+    if ((!externalDoc && !buffer) || !pageCount) {
       loadingThumbnails = false;
       loadError = '';
       thumbnails = makeEmptyThumbnails(pageCount);
+      return;
+    }
+
+    thumbnails = makeEmptyThumbnails(pageCount);
+
+    // 优先复用父级已加载的 PDFDocumentProxy，避免二次解析与内存翻倍
+    if (externalDoc) {
+      activeDoc = externalDoc;
+      ownsActiveDoc = false;
+      loadError = '';
+      const preloadCount = Math.min(pageCount, 8);
+      for (let p = 1; p <= preloadCount; p += 1) {
+        enqueuePageRender(p);
+      }
+      if (preloadCount === 0) loadingThumbnails = false;
       return;
     }
 
@@ -70,68 +182,83 @@
 
     let destroyed = false;
     /** @type {any} */
-    let activeDoc = null;
+    let loadedDoc = null;
 
     (async () => {
       loadingThumbnails = true;
       loadError = '';
-      thumbnails = makeEmptyThumbnails(pageCount).map((item) => ({ ...item, loading: true }));
-
       try {
         const task = loader({ data: buffer.slice(0) });
-        activeDoc = await task.promise;
-
-        for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
-          if (destroyed || currentToken !== renderToken) break;
-
-          const pdfPage = await activeDoc.getPage(pageNumber);
-          const viewport = pdfPage.getViewport({ scale: 1 });
-          const scale = Math.min(132 / viewport.width, 172 / viewport.height);
-          const renderViewport = pdfPage.getViewport({ scale: Math.max(scale, 0.18) });
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d', { alpha: false });
-          if (!context) {
-            pdfPage.cleanup?.();
-            continue;
-          }
-
-          canvas.width = Math.max(1, Math.floor(renderViewport.width));
-          canvas.height = Math.max(1, Math.floor(renderViewport.height));
-
-          const renderTask = pdfPage.render({
-            canvasContext: context,
-            viewport: renderViewport,
-          });
-          await renderTask.promise;
-          const src = canvas.toDataURL('image/jpeg', 0.82);
-          pdfPage.cleanup?.();
-
-          if (destroyed || currentToken !== renderToken) break;
-          thumbnails = thumbnails.map((item) =>
-            item.pageNumber === pageNumber ? { ...item, src, loading: false } : item,
-          );
-          await new Promise((resolve) => requestAnimationFrame(resolve));
+        loadedDoc = await task.promise;
+        if (destroyed || currentToken !== renderToken) {
+          loadedDoc?.destroy?.();
+          return;
         }
+        activeDoc = loadedDoc;
+        ownsActiveDoc = true;
+        const preloadCount = Math.min(pageCount, 8);
+        for (let p = 1; p <= preloadCount; p += 1) {
+          enqueuePageRender(p);
+        }
+        if (preloadCount === 0) loadingThumbnails = false;
       } catch (err) {
-        if (!destroyed) {
+        if (!destroyed && currentToken === renderToken) {
           console.error(err);
           loadError = t('pdfPagePicker.previewError');
-          thumbnails = makeEmptyThumbnails(pageCount);
+          loadingThumbnails = false;
         }
-      } finally {
-        if (!destroyed) loadingThumbnails = false;
-        activeDoc?.destroy?.();
       }
     })();
 
     return () => {
       destroyed = true;
-      activeDoc?.destroy?.();
+      queuedPages.clear();
+      if (loadedDoc && loadedDoc === activeDoc) {
+        activeDoc = null;
+        ownsActiveDoc = false;
+      }
+      loadedDoc?.destroy?.();
     };
+  });
+
+  // 缩略图可视区域按需渲染
+  $effect(() => {
+    if (!browser || !listRef || !thumbnails.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const pageAttr = Number(entry.target.getAttribute('data-page'));
+          if (Number.isInteger(pageAttr) && pageAttr >= 1) {
+            enqueuePageRender(pageAttr);
+          }
+        }
+      },
+      { root: listRef, rootMargin: '200px 0px', threshold: 0.01 },
+    );
+    const tiles = listRef.querySelectorAll('[data-page]');
+    for (const tile of tiles) observer.observe(tile);
+    return () => observer.disconnect();
+  });
+
+  // 翻页时自动确保当前页缩略图渲染并滚动到可视区
+  $effect(() => {
+    if (!browser || !listRef || !currentPage) return;
+    enqueuePageRender(currentPage);
+    const activeEl = listRef.querySelector(`[data-page="${currentPage}"]`);
+    activeEl?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   });
 
   onDestroy(() => {
     renderToken += 1;
+    docReadyToken = renderToken;
+    queuedPages.clear();
+    if (activeDoc && ownsActiveDoc) {
+      activeDoc.destroy?.();
+    }
+    activeDoc = null;
+    ownsActiveDoc = false;
+    sharedCanvas = null;
   });
 </script>
 
@@ -153,10 +280,11 @@
     <p class="text-xs text-error-500 m-0">{loadError}</p>
   {/if}
 
-  <div class="thumb-list">
+  <div class="thumb-list" bind:this={listRef}>
     {#each thumbnails as thumbnail (thumbnail.pageNumber)}
       <button
         type="button"
+        data-page={thumbnail.pageNumber}
         class="thumb-tile {currentPage === thumbnail.pageNumber ? 'is-active' : ''}"
         onclick={() => onPageSelect(thumbnail.pageNumber)}
         disabled={disabled || !totalPages}

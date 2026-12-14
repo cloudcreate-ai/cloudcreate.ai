@@ -9,7 +9,7 @@
    */
   const props = $props();
   const value = $derived(Number(props.value ?? 0));
-  const max = $derived(() => {
+  const max = $derived.by(() => {
     const m = Number(props.max ?? 100);
     return Number.isFinite(m) && m > 0 ? m : 100;
   });

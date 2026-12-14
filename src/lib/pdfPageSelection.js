@@ -1,62 +1,17 @@
+import * as pdfCore from '@cloudcreate/core/pdf';
+
 export const PAGE_RANGE_ERROR_EMPTY = 'EMPTY_PAGE_RANGE';
 export const PAGE_RANGE_ERROR_INVALID = 'INVALID_PAGE_RANGE';
 
-export function parsePageRangeSpec(spec, pageCount, options = {}) {
-  const emptyMode = options.empty === 'all' ? 'all' : 'none';
-  const raw = String(spec || '').trim();
-
-  if (!raw) {
-    return emptyMode === 'all' ? getAllPages(pageCount) : [];
-  }
-
-  const out = [];
-  const seen = new Set();
-
-  for (const rawPart of raw.split(',')) {
-    const part = rawPart.trim();
-    if (!part) continue;
-
-    const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(part);
-    if (rangeMatch) {
-      const start = Number(rangeMatch[1]);
-      const end = Number(rangeMatch[2]);
-      if (start < 1 || end < 1 || start > end || end > pageCount) {
-        throw new Error(PAGE_RANGE_ERROR_INVALID);
-      }
-      for (let pageNumber = start; pageNumber <= end; pageNumber += 1) {
-        if (!seen.has(pageNumber)) {
-          seen.add(pageNumber);
-          out.push(pageNumber);
-        }
-      }
-      continue;
-    }
-
-    if (!/^\d+$/.test(part)) {
-      throw new Error(PAGE_RANGE_ERROR_INVALID);
-    }
-
-    const pageNumber = Number(part);
-    if (pageNumber < 1 || pageNumber > pageCount) {
-      throw new Error(PAGE_RANGE_ERROR_INVALID);
-    }
-    if (!seen.has(pageNumber)) {
-      seen.add(pageNumber);
-      out.push(pageNumber);
-    }
-  }
-
-  if (!out.length && emptyMode !== 'all') {
-    throw new Error(PAGE_RANGE_ERROR_EMPTY);
-  }
-
-  return out;
+function localGetAllPages(pageCount) {
+  const count = Math.max(0, Math.floor(Number(pageCount) || 0));
+  return Array.from({ length: count }, (_, idx) => idx + 1);
 }
 
-export function pageRangeFromPages(pages) {
-  const normalized = Array.from(new Set((pages || []).map(Number).filter((page) => Number.isInteger(page) && page > 0))).sort(
-    (a, b) => a - b,
-  );
+function localFormatPageRange(pages) {
+  const normalized = Array.from(
+    new Set((pages || []).map(Number).filter((page) => Number.isInteger(page) && page > 0)),
+  ).sort((a, b) => a - b);
   if (!normalized.length) return '';
 
   const chunks = [];
@@ -78,13 +33,52 @@ export function pageRangeFromPages(pages) {
 }
 
 export function getAllPages(pageCount) {
-  return Array.from({ length: Math.max(0, pageCount) }, (_, idx) => idx + 1);
+  return typeof pdfCore.getAllPdfPages === 'function'
+    ? pdfCore.getAllPdfPages(pageCount)
+    : localGetAllPages(pageCount);
 }
 
 export function getOddPages(pageCount) {
-  return getAllPages(pageCount).filter((pageNumber) => pageNumber % 2 === 1);
+  return typeof pdfCore.getOddPdfPages === 'function'
+    ? pdfCore.getOddPdfPages(pageCount)
+    : getAllPages(pageCount).filter((pageNumber) => pageNumber % 2 === 1);
 }
 
 export function getEvenPages(pageCount) {
-  return getAllPages(pageCount).filter((pageNumber) => pageNumber % 2 === 0);
+  return typeof pdfCore.getEvenPdfPages === 'function'
+    ? pdfCore.getEvenPdfPages(pageCount)
+    : getAllPages(pageCount).filter((pageNumber) => pageNumber % 2 === 0);
+}
+
+export function pageRangeFromPages(pages) {
+  return typeof pdfCore.formatPdfPageRange === 'function'
+    ? pdfCore.formatPdfPageRange(pages)
+    : localFormatPageRange(pages);
+}
+
+export function parsePageRangeSpec(spec, pageCount, options = {}) {
+  const emptyMode = options.empty === 'all' ? 'all' : 'none';
+  const raw = String(spec || '').trim();
+
+  if (!raw) {
+    return emptyMode === 'all' ? getAllPages(pageCount) : [];
+  }
+
+  // 兼容 @cloudcreate/core@0.2.0 对单页 "0" 未拦截的情况
+  for (const part of raw.split(',')) {
+    if (part.trim() === '0') {
+      throw new Error(PAGE_RANGE_ERROR_INVALID);
+    }
+  }
+
+  try {
+    return pdfCore.parsePdfPageRangeSpec(raw, pageCount, { empty: emptyMode });
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (msg === 'No pages selected' || msg === 'Page range is required') {
+      if (emptyMode === 'all') return getAllPages(pageCount);
+      throw new Error(PAGE_RANGE_ERROR_EMPTY);
+    }
+    throw new Error(PAGE_RANGE_ERROR_INVALID);
+  }
 }

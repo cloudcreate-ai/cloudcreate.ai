@@ -53,7 +53,12 @@ export const TOOL_PAGE_SPECS = [
   { id: 'simpleSnipPrivacy', path: '/simple-snip/privacy', titleKey: 'seo.simpleSnipPrivacyTitle' },
   { id: 'framework', path: '/framework', titleKey: 'home.frameworkTitle' },
   { id: 'styleGuide', path: '/styleguide', titleKey: 'home.styleGuideTitle' },
-  { id: 'aiSpecPageDoc', path: '/ai-spec', titleKey: 'agentPrompt.aiSpecPage.pageTitle' },
+  {
+    id: 'aiSpecPageDoc',
+    path: '/ai-spec',
+    pathAliases: ['/ai-spec/llm'],
+    titleKey: 'agentPrompt.aiSpecPage.pageTitle',
+  },
 ];
 
 // 为未写 titleKey 的项补全（与 path 顺序写入时已带 titleKey 的项一致）

@@ -1,9 +1,12 @@
 <script>
   import { onMount } from 'svelte';
+  import { page } from '$app/stores';
+  import { get } from 'svelte/store';
   import { ACCEPT_PDF } from '$lib/fileConstants.js';
   import { t } from '$lib/i18n.js';
   import { formatFileSize } from '$lib/imageProcessor.js';
   import { downloadBlob } from '$lib/batchHelpers.js';
+  import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
@@ -12,49 +15,78 @@
   let processing = $state(false);
   let error = $state('');
   let progressLabel = $state('');
+  let progressCurrent = $state(0);
+  let progressTotal = $state(0);
   let outputBlob = $state(/** @type {Blob | null} */ (null));
   let outputName = $state('merged.pdf');
   let dragIndex = $state(-1);
   let dragOverIndex = $state(-1);
 
-  /** @type {any} */
-  let PDFDocumentRef = null;
+  /** @type {typeof import('@cloudcreate/core/pdf') | null} */
+  let pdfCoreRef = null;
   let items = $state(/** @type {Array<{ id: string, file: File, name: string, size: number, buffer: ArrayBuffer, pageCount: number }>} */ ([]));
 
   const totalPages = $derived(items.reduce((sum, item) => sum + item.pageCount, 0));
 
+  $effect(() => {
+    void items;
+    void totalPages;
+    return registerAgentPrompt({
+      templateKey: 'agentPrompt.pdfMerge',
+      getParams: () => ({
+        currentUrl: get(page).url.href,
+        fileCount: String(items.length),
+        totalPages: String(totalPages),
+      }),
+    });
+  });
+
   onMount(async () => {
-    const mod = await import('pdf-lib');
-    PDFDocumentRef = mod.PDFDocument;
-    pdfReady = true;
+    try {
+      pdfCoreRef = await import('@cloudcreate/core/pdf');
+      pdfReady = true;
+    } catch (err) {
+      console.error(err);
+      error = t('pdfViewer.loadError');
+    }
   });
 
   async function handleFiles(files) {
-    if (!PDFDocumentRef) return;
+    if (!pdfCoreRef) return;
 
     error = '';
     outputBlob = null;
 
     const nextItems = [];
+    const failedNames = [];
     for (const file of files || []) {
       const ok = file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf');
       if (!ok) continue;
 
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocumentRef.load(buffer, { updateMetadata: false });
-      nextItems.push({
-        id: crypto.randomUUID(),
-        file,
-        name: file.name || 'document.pdf',
-        size: file.size,
-        buffer,
-        pageCount: pdfDoc.getPageCount(),
-      });
+      try {
+        const buffer = await file.arrayBuffer();
+        const info = await pdfCoreRef.getPdfInfo(buffer.slice(0), { maxPages: 1 });
+        nextItems.push({
+          id: crypto.randomUUID(),
+          file,
+          name: file.name || 'document.pdf',
+          size: file.size,
+          buffer,
+          pageCount: info.numPages,
+        });
+      } catch (err) {
+        console.error(err);
+        failedNames.push(file.name || 'document.pdf');
+      }
     }
 
     if (!nextItems.length) {
-      error = t('pdfViewer.invalidFile');
+      error = failedNames.length ? `${t('pdfViewer.loadError')} (${failedNames.join(', ')})` : t('pdfViewer.invalidFile');
       return;
+    }
+
+    if (failedNames.length) {
+      error = `${t('pdfViewer.loadError')} (${failedNames.join(', ')})`;
     }
 
     items = [...items, ...nextItems];
@@ -121,7 +153,7 @@
   }
 
   async function runMerge() {
-    if (!PDFDocumentRef || !items.length) {
+    if (!pdfCoreRef || !items.length) {
       error = t('pdfMerge.needFiles');
       return;
     }
@@ -129,24 +161,25 @@
     processing = true;
     error = '';
     outputBlob = null;
+    progressCurrent = 0;
+    progressTotal = items.length;
 
     try {
-      const outDoc = await PDFDocumentRef.create();
-      for (let index = 0; index < items.length; index += 1) {
-        const item = items[index];
-        progressLabel = `${t('common.processing')} ${index + 1}/${items.length}`;
-        const sourceDoc = await PDFDocumentRef.load(item.buffer.slice(0), { updateMetadata: false });
-        const copiedPages = await outDoc.copyPages(
-          sourceDoc,
-          Array.from({ length: item.pageCount }, (_, pageIndex) => pageIndex),
-        );
-        for (const page of copiedPages) {
-          outDoc.addPage(page);
-        }
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-      }
-      const bytes = await outDoc.save();
-      outputBlob = new Blob([bytes], { type: 'application/pdf' });
+      const result = await pdfCoreRef.mergePdfDocuments(
+        items.map((item) => ({
+          name: item.name,
+          buffer: item.buffer.slice(0),
+        })),
+        {
+          onProgress: async ({ current, total }) => {
+            progressCurrent = current;
+            progressTotal = total;
+            progressLabel = `${t('common.processing')} ${current}/${total}`;
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          },
+        },
+      );
+      outputBlob = new Blob([result.buffer], { type: 'application/pdf' });
       progressLabel = t('pdfMerge.done');
     } catch (err) {
       console.error(err);
@@ -225,7 +258,7 @@
 
     {#if items.length}
       <div class="merge-list" role="list">
-        {#each items as item, index}
+        {#each items as item, index (item.id)}
           <div
             class="merge-item {dragIndex === index ? 'is-dragging' : ''} {dragOverIndex === index ? 'is-target' : ''}"
             role="listitem"
@@ -240,10 +273,30 @@
             <div class="merge-item-main">
               <div class="merge-item-name">{item.name}</div>
               <div class="merge-item-meta text-xs text-surface-500-500">
-                {item.pageCount} pages · {formatFileSize(item.size)}
+                {item.pageCount} {t('pdfMerge.pagesUnit')} · {formatFileSize(item.size)}
               </div>
             </div>
             <div class="merge-item-actions">
+              <button
+                type="button"
+                class="control-btn"
+                onclick={() => moveItem(index, index - 1)}
+                disabled={processing || index === 0}
+                title={t('pdfMerge.moveUp')}
+                aria-label={t('pdfMerge.moveUp')}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="control-btn"
+                onclick={() => moveItem(index, index + 1)}
+                disabled={processing || index === items.length - 1}
+                title={t('pdfMerge.moveDown')}
+                aria-label={t('pdfMerge.moveDown')}
+              >
+                ↓
+              </button>
               <button
                 type="button"
                 class="control-btn"
@@ -265,7 +318,12 @@
 
   {#if processing && progressLabel}
     <div class="mb-4">
-      <ProgressBar indeterminate label={progressLabel} />
+      <ProgressBar
+        value={progressCurrent}
+        max={progressTotal || 1}
+        indeterminate={progressTotal === 0}
+        label={progressLabel}
+      />
     </div>
   {/if}
 

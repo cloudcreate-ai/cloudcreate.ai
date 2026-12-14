@@ -8,7 +8,7 @@
 
   function switchLocale(lang) {
     setLocale(lang);
-    const target = pathForLocale(lang, $page.url.pathname);
+    const target = `${pathForLocale(lang, $page.url.pathname)}${$page.url.search}${$page.url.hash}`;
     goto(target, { replaceState: true });
   }
 

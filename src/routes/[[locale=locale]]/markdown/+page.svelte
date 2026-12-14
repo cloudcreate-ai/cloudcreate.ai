@@ -34,8 +34,6 @@
   }
 
   $effect(() => {
-    void text;
-    void selectedFileName;
     return registerAgentPrompt({
       templateKey: 'agentPrompt.markdown',
       getParams: () => ({

@@ -41,6 +41,8 @@
   let pageImageFormat = $state(/** @type {'jpeg' | 'png'} */ ('jpeg'));
   let processing = $state(false);
   let progressLabel = $state('');
+  let progressCurrent = $state(0);
+  let progressTotal = $state(0);
   let error = $state('');
   let outputBlob = $state(/** @type {Blob | null} */ (null));
   let outputName = $state('compressed.pdf');
@@ -194,6 +196,8 @@
     previewOriginalUrl = null;
     previewResultUrl = null;
     previewError = '';
+    progressCurrent = 0;
+    progressTotal = 0;
     processing = true;
     const { jsPDF } = await import('jspdf');
     const jpegQ = jpegQualityPercent / 100;
@@ -211,10 +215,12 @@
       const task = getDocumentRef({ data: sourceBuffer.slice(0) });
       pdfDocument = await task.promise;
       const numPages = pdfDocument.numPages;
+      progressTotal = numPages;
       /** @type {any} */
       let doc = null;
 
       for (let i = 1; i <= numPages; i++) {
+        progressCurrent = i;
         progressLabel = `${t('pdfViewer.page')} ${i} ${t('pdfViewer.of')} ${numPages}`;
 
         const page = await pdfDocument.getPage(i);
@@ -232,6 +238,7 @@
 
         const isPng = pageImageFormat === 'png';
         const imgData = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', jpegQ);
+        page.cleanup?.();
         const orientation = wPt >= hPt ? 'landscape' : 'portrait';
         if (doc === null) {
           doc = new jsPDF({ unit: 'pt', format: [wPt, hPt], orientation });
@@ -385,7 +392,12 @@
 
   {#if processing && progressLabel}
     <div class="mb-4">
-      <ProgressBar indeterminate label={progressLabel} />
+      <ProgressBar
+        value={progressCurrent}
+        max={progressTotal || 1}
+        indeterminate={progressTotal === 0}
+        label={progressLabel}
+      />
     </div>
   {/if}
 
@@ -405,6 +417,9 @@
         · {t('pdfCompress.ratioToOriginal')}: {Math.round((outputBlob.size / sourceFile.size) * 100)}%
       {/if}
     </p>
+    {#if outputBlob && outputBlob.size >= sourceFile.size}
+      <p class="text-xs text-warning-500 mb-3 m-0">{t('pdfCompress.largerThanOriginal')}</p>
+    {/if}
   {/if}
 
   {#if compareItem && previewResultUrl}

@@ -1,87 +1,129 @@
 <script>
+  import { browser } from '$app/environment';
   import { page } from '$app/stores';
-  import { t, locale } from '$lib/i18n.js';
+  import { tLang, locale } from '$lib/i18n.js';
   import { aiPanelOpen } from '$lib/stores/layoutStore.js';
   import { agentPromptStore } from '$lib/stores/agentPromptStore.js';
   import { interpolateTemplate } from '$lib/agentPrompt/interpolate.js';
   import { getPanelPagePurpose } from '$lib/agentPrompt/panelPageBrief.js';
   import { resolveAgentPromptFallbackTemplateKey } from '$lib/agentPrompt/fallbackKey.js';
   import { getLogicalPath } from '$lib/localePath.js';
+  import { getToolPageSpecByPath } from '$lib/toolPageSpec/registry.js';
+  import { siteOrigin } from '$lib/siteConfig.js';
 
   let copied = $state(false);
   let copyTimer = /** @type {ReturnType<typeof setTimeout> | null} */ (null);
 
+  /** 当前有效语言：优先取路由 locale（确保 SSR 预渲染与切语言即时同步） */
+  const activeLang = $derived(
+    $page.params.locale === 'zh'
+      ? 'zh'
+      : $page.params.locale === 'en'
+        ? 'en'
+        : $locale === 'zh'
+          ? 'zh'
+          : 'en',
+  );
+
+  /**
+   * 响应式翻译辅助函数：模板与派生中统一通过 activeLang 读取，避免 t() 内 get(locale) 失步
+   * @param {string} key
+   */
+  const tr = (key) => tLang(activeLang, key);
+
   /** 与首页 home.title / home.subtitle 一致，供提示词前导与插值 */
-  const sitePromptCtx = $derived.by(() => {
-    void $locale;
-    return {
-      siteName: t('home.title'),
-      siteTagline: t('home.subtitle'),
-    };
-  });
+  const sitePromptCtx = $derived.by(() => ({
+    siteName: tr('home.title'),
+    siteTagline: tr('home.subtitle'),
+  }));
 
-  const siteLeadInText = $derived.by(() => {
-    void $locale;
-    return interpolateTemplate(t('agentPrompt.siteLeadIn'), sitePromptCtx);
-  });
+  const siteLeadInText = $derived.by(() =>
+    interpolateTemplate(tr('agentPrompt.siteLeadIn'), sitePromptCtx),
+  );
 
-  /** @param {string} pathname */
-  function localePrefixFromPathname(pathname) {
-    if (pathname.startsWith('/zh')) return '/zh';
-    if (pathname.startsWith('/en')) return '/en';
-    return '/en';
-  }
+  const effectiveOrigin = $derived(browser ? $page.url.origin : siteOrigin);
+
+  const currentPageHref = $derived(
+    browser ? $page.url.href : `${effectiveOrigin}${$page.url.pathname}`,
+  );
 
   const specDocUrls = $derived.by(() => {
-    const pathname = $page.url.pathname;
-    const prefix = localePrefixFromPathname(pathname);
-    const origin = $page.url.origin;
-    const specPageUrl = `${origin}${prefix}/ai-spec`;
-    const plainDocUrl = `${origin}${prefix}/ai-spec/llm.txt`;
+    const prefix = activeLang === 'zh' ? '/zh' : '/en';
+    const specPageUrl = `${effectiveOrigin}${prefix}/ai-spec`;
+    const plainDocUrl = `${effectiveOrigin}${prefix}/ai-spec/llm.txt`;
     return { specPageUrl, plainDocUrl };
   });
 
-  const compiledPrompt = $derived.by(() => {
-    void $locale;
-    const pathname = $page.url.pathname;
-    const href = $page.url.href;
-    const logical = getLogicalPath(pathname);
+  /** 仅当注册项与当前逻辑路径一致时才生效，防止切页瞬间旧页模板错配到新页 URL */
+  const activeRegistration = $derived.by(() => {
     const reg = $agentPromptStore;
+    if (!reg?.templateKey) return null;
+    const logical = getLogicalPath($page.url.pathname);
+    if (reg.logicalPath && reg.logicalPath !== logical) return null;
+    return reg;
+  });
+
+  const compiledPrompt = $derived.by(() => {
+    const pathname = $page.url.pathname;
+    const href = currentPageHref;
+    const logical = getLogicalPath(pathname);
+    const reg = activeRegistration;
     const base = { currentUrl: href, ...sitePromptCtx };
     const { plainDocUrl } = specDocUrls;
-    const append = interpolateTemplate(t('agentPrompt.promptToolSpecAppend'), { plainDocUrl });
+    const append = interpolateTemplate(tr('agentPrompt.promptToolSpecAppend'), { plainDocUrl });
     let main = '';
     if (reg?.templateKey && typeof reg.getParams === 'function') {
-      const raw = t(reg.templateKey);
-      const p = { ...base, ...reg.getParams() };
+      const raw = tr(reg.templateKey);
+      const p = { ...base, ...reg.getParams(), currentUrl: href };
       main = siteLeadInText + interpolateTemplate(raw, p);
     } else {
-      const sub = resolveAgentPromptFallbackTemplateKey(logical, pathname);
-      const raw = t(`agentPrompt.${sub}`);
-      main = siteLeadInText + interpolateTemplate(raw, base);
+      // SSR 首屏或页面注册尚未就绪时，优先按路径匹配已知静态模板（且不留下未填充占位符）
+      const specByPath = getToolPageSpecByPath(logical);
+      const specKey = specByPath ? `agentPrompt.${specByPath.id}` : '';
+      const specRaw = specKey ? tr(specKey) : '';
+      const candidate =
+        specKey && specRaw !== specKey ? interpolateTemplate(specRaw, base) : '';
+      if (candidate && !/\{\{[^}]+\}\}/.test(candidate)) {
+        main = siteLeadInText + candidate;
+      } else {
+        const sub = resolveAgentPromptFallbackTemplateKey(logical, pathname);
+        const raw = tr(`agentPrompt.${sub}`);
+        main = siteLeadInText + interpolateTemplate(raw, base);
+      }
     }
     return main + append;
   });
 
   const pageBriefText = $derived.by(() => {
-    void $locale;
-    void $agentPromptStore;
     const pathname = $page.url.pathname;
     const logical = getLogicalPath(pathname);
-    const reg = $agentPromptStore;
+    const reg = activeRegistration;
     if (reg?.templateKey) {
-      return getPanelPagePurpose(reg.templateKey, t);
+      return getPanelPagePurpose(reg.templateKey, tr);
+    }
+    const specByPath = getToolPageSpecByPath(logical);
+    if (specByPath) {
+      return getPanelPagePurpose(`agentPrompt.${specByPath.id}`, tr);
     }
     const sub = resolveAgentPromptFallbackTemplateKey(logical, pathname);
-    return getPanelPagePurpose(`agentPrompt.${sub}`, t);
+    return getPanelPagePurpose(`agentPrompt.${sub}`, tr);
   });
 
-  const panelIntroPart12 = $derived.by(() => {
-    void $locale;
-    return interpolateTemplate(t('agentPrompt.panelIntroPart12'), {
+  const panelIntroPart12 = $derived.by(() =>
+    interpolateTemplate(tr('agentPrompt.panelIntroPart12'), {
       ...sitePromptCtx,
       pageBrief: pageBriefText,
-    });
+    }),
+  );
+
+  // 路由切换时重置复制成功提示，避免跨页残留
+  $effect(() => {
+    void $page.url.pathname;
+    copied = false;
+    if (copyTimer) {
+      clearTimeout(copyTimer);
+      copyTimer = null;
+    }
   });
 
   async function copyPrompt() {
@@ -104,7 +146,7 @@
 {#if $aiPanelOpen}
   <aside class="ai-panel">
     <div class="ai-panel-header">
-      <span class="ai-panel-title">{t('layout.aiChat')}</span>
+      <span class="ai-panel-title">{tr('layout.aiChat')}</span>
       <button
         type="button"
         class="ai-panel-close"
@@ -118,13 +160,13 @@
       <div class="ai-panel-intro">
         <p class="ai-panel-intro-part12">{panelIntroPart12}</p>
         <p class="ai-panel-intro-part3">
-          <span>{t('agentPrompt.specDetailLabel')}</span>
+          <span>{tr('agentPrompt.specDetailLabel')}</span>
           <a
             class="ai-panel-spec-link"
             href={specDocUrls.specPageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            >{t('agentPrompt.specLinkDetail')}</a
+            >{tr('agentPrompt.specLinkDetail')}</a
           >
         </p>
       </div>
@@ -134,9 +176,9 @@
           class="btn preset-filled-primary-500 ai-panel-copy-btn"
           class:ai-panel-copy-btn--done={copied}
           onclick={() => copyPrompt()}
-          aria-label={copied ? t('agentPrompt.copiedAfterPrompt') : t('agentPrompt.copy')}
+          aria-label={copied ? tr('agentPrompt.copiedAfterPrompt') : tr('agentPrompt.copy')}
         >
-          {copied ? t('agentPrompt.copiedAfterPrompt') : t('agentPrompt.copy')}
+          {copied ? tr('agentPrompt.copiedAfterPrompt') : tr('agentPrompt.copy')}
         </button>
       </div>
       <textarea
@@ -144,7 +186,7 @@
         readonly
         rows="14"
         value={compiledPrompt}
-        aria-label={t('layout.aiChat')}
+        aria-label={tr('layout.aiChat')}
       ></textarea>
     </div>
   </aside>
@@ -154,8 +196,8 @@
       type="button"
       class="ai-panel-expand"
       onclick={() => aiPanelOpen.set(true)}
-      aria-label={t('layout.aiChat')}
-      title={t('layout.aiChat')}
+      aria-label={tr('layout.aiChat')}
+      title={tr('layout.aiChat')}
     >
       AI
     </button>

@@ -45,6 +45,9 @@
   let viewportHeight = $state(0);
   let pageSizeCache = new Map();
   let fitSyncToken = 0;
+  let renderSeq = 0;
+  let lastSyncedSearch = '';
+  let urlSpecifiedScale = false;
 
   function round2(value) {
     return Math.round(value * 100) / 100;
@@ -157,12 +160,18 @@
 
   $effect(() => {
     if (!browser) return;
-    if (!hasUrlSearchParams($page.url.search)) return;
-    const p = parsePdfViewerQuery(searchStringToParams($page.url.search));
-    if (p.page != null) currentPage = p.page;
+    const rawSearch = $page.url.search;
+    if (!hasUrlSearchParams(rawSearch)) return;
+    const normalized = rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch;
+    if (normalized === lastSyncedSearch) return;
+    const p = parsePdfViewerQuery(searchStringToParams(rawSearch));
+    if (p.page != null) {
+      currentPage = totalPages > 0 ? Math.min(Math.max(1, p.page), totalPages) : p.page;
+    }
     if (p.scale != null) {
       scale = p.scale;
       fitMode = 'custom';
+      urlSpecifiedScale = true;
     }
   });
 
@@ -173,6 +182,7 @@
     void scale;
     const next = buildPdfViewerQuery(currentPage, totalPages, scale).toString();
     const timer = setTimeout(() => {
+      lastSyncedSearch = next;
       replaceUrlSearchIfChanged(page, goto, next);
     }, URL_SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
@@ -269,7 +279,7 @@
     }
 
     const buffer = await file.arrayBuffer();
-    const loadingTask = getDocumentRef({ data: buffer });
+    const loadingTask = getDocumentRef({ data: buffer.slice(0) });
     try {
       const doc = await loadingTask.promise;
       pdfDoc = doc;
@@ -278,7 +288,9 @@
       currentPage = Math.min(Math.max(1, currentPage), doc.numPages);
       fileName = file.name || 'document.pdf';
       pdfInfo = await readPdfInfo(doc);
-      await activateFitMode('page');
+      if (!urlSpecifiedScale) {
+        await activateFitMode('page');
+      }
     } catch (err) {
       console.error(err);
       error = t('pdfViewer.loadError');
@@ -297,37 +309,51 @@
 
   async function renderCurrentPage() {
     if (!browser || !pdfDoc || !canvasRef) return;
+    const seq = ++renderSeq;
     const shouldStopDocLoading = docLoading;
+    if (renderTask) {
+      renderTask.cancel();
+      renderTask = null;
+    }
     rendering = true;
+    /** @type {any} */
+    let pageRef = null;
     try {
-      const pageRef = await pdfDoc.getPage(currentPage);
+      pageRef = await pdfDoc.getPage(currentPage);
+      if (seq !== renderSeq || !canvasRef) {
+        pageRef?.cleanup?.();
+        return;
+      }
       const dpr = window.devicePixelRatio || 1;
       const outputScale = scale * dpr;
       const viewport = pageRef.getViewport({ scale: outputScale });
       const canvas = canvasRef;
       const context = canvas.getContext('2d');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      const logicalW = Math.floor(viewport.width / dpr);
-      const logicalH = Math.floor(viewport.height / dpr);
+      if (!context) {
+        pageRef?.cleanup?.();
+        return;
+      }
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      const logicalW = Math.max(1, Math.floor(viewport.width / dpr));
+      const logicalH = Math.max(1, Math.floor(viewport.height / dpr));
       canvas.style.width = `${logicalW}px`;
       canvas.style.height = `${logicalH}px`;
-      if (renderTask) {
-        renderTask.cancel();
-        renderTask = null;
-      }
-      renderTask = pageRef.render({ canvasContext: context, viewport });
-      await renderTask.promise;
+      const task = pageRef.render({ canvasContext: context, viewport });
+      renderTask = task;
+      await task.promise;
       pageRef.cleanup?.();
     } catch (err) {
-      if (err?.name !== 'RenderingCancelledException') {
+      if (err?.name !== 'RenderingCancelledException' && seq === renderSeq) {
         console.error(err);
         error = t('pdfViewer.loadError');
       }
     } finally {
-      rendering = false;
-      renderTask = null;
-      if (shouldStopDocLoading) docLoading = false;
+      if (seq === renderSeq) {
+        rendering = false;
+        renderTask = null;
+        if (shouldStopDocLoading) docLoading = false;
+      }
     }
   }
 
@@ -357,6 +383,12 @@
     rendering = false;
     docLoading = false;
     pageSizeCache = new Map();
+    urlSpecifiedScale = false;
+    renderSeq += 1;
+    if (renderTask) {
+      renderTask.cancel();
+      renderTask = null;
+    }
   }
 
   function prevPage() {
@@ -512,9 +544,10 @@
     {/if}
 
     <div class="reader-shell">
-      {#if pdfDoc && sourceBuffer}
+      {#if pdfDoc}
         <div class="sidebar-panel">
           <PdfThumbnailSidebar
+            pdfDoc={pdfDoc}
             fileBuffer={sourceBuffer}
             totalPages={totalPages}
             currentPage={currentPage}

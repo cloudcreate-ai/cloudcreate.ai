@@ -81,6 +81,18 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_EN = {
     interpolate: 'currentUrl; fileName.',
     urlQuery: 'pg|page; z|scale (~0.5–2).',
   },
+  pdfMerge: {
+    interpolate: 'currentUrl; fileCount; totalPages.',
+    urlQuery: 'No query prefill — path only.',
+  },
+  pdfSplit: {
+    interpolate: 'currentUrl; fileName; pageRange; totalPages.',
+    urlQuery: 'pages|p (e.g. 1-3,5; omit to split all pages).',
+  },
+  pdfExtract: {
+    interpolate: 'currentUrl; fileName; pageRange; totalPages.',
+    urlQuery: 'pages|p (e.g. 1-3,5).',
+  },
   pdfCompress: {
     interpolate: 'currentUrl; fileName; settingsSummary.',
     urlQuery: 'rs|rscale; jq|jpegQ; pf|imgfmt (jpeg|png).',
@@ -236,6 +248,18 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_ZH = {
   pdf: {
     interpolate: 'currentUrl、fileName。',
     urlQuery: 'pg|page；z|scale（约 0.5–2）。',
+  },
+  pdfMerge: {
+    interpolate: 'currentUrl、fileCount、totalPages。',
+    urlQuery: '无预填 query，仅路径。',
+  },
+  pdfSplit: {
+    interpolate: 'currentUrl、fileName、pageRange、totalPages。',
+    urlQuery: 'pages|p（如 1-3,5；留空表示拆分全部页面）。',
+  },
+  pdfExtract: {
+    interpolate: 'currentUrl、fileName、pageRange、totalPages。',
+    urlQuery: 'pages|p（如 1-3,5）。',
   },
   pdfCompress: {
     interpolate: 'currentUrl、fileName、settingsSummary。',

@@ -1,11 +1,20 @@
 <script>
   import { t } from '$lib/i18n.js';
   import { page } from '$app/stores';
+  import { get } from 'svelte/store';
   import { localePath } from '$lib/localePath.js';
+  import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
   import WorkspacePageShell from '$lib/components/layout/WorkspacePageShell.svelte';
 
   /** @type {{ data: { body: string } }} */
   let { data } = $props();
+
+  $effect(() => {
+    return registerAgentPrompt({
+      templateKey: 'agentPrompt.aiSpecPageDoc',
+      getParams: () => ({ currentUrl: get(page).url.href }),
+    });
+  });
   const txtHref = $derived(
     `${$page.url.origin}${localePath($page.url.pathname, '/ai-spec/llm.txt')}`
   );

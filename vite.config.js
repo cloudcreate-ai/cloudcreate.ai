@@ -6,15 +6,20 @@ import tailwindcss from '@tailwindcss/vite';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const localArchive = path.resolve(root, '../cloudcreate-lib/src/archive.js');
-const useLocalArchive = fs.existsSync(localArchive);
+const localPdf = path.resolve(root, '../cloudcreate-lib/src/pdf.js');
 
 /**
- * 只把 archive 指到旁边的核心库。
+ * 仅把纯 JS 子模块（archive / pdf）按需指到旁边的核心库。
  * 整包别名会把图片 WASM worker 卷进生产构建并失败。
  */
-const coreAlias = useLocalArchive
-  ? [{ find: /^@cloudcreate\/core\/archive$/, replacement: localArchive }]
-  : [];
+const coreAlias = [
+  ...(fs.existsSync(localArchive)
+    ? [{ find: /^@cloudcreate\/core\/archive$/, replacement: localArchive }]
+    : []),
+  ...(fs.existsSync(localPdf)
+    ? [{ find: /^@cloudcreate\/core\/pdf$/, replacement: localPdf }]
+    : []),
+];
 
 /** @type {import('vite').UserConfig} */
 export default {
