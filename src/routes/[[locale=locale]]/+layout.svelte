@@ -1,8 +1,7 @@
 <script>
   import { page } from '$app/stores';
-  import { setLocale } from '$lib/i18n.js';
+  import { setLocale, syncLocale, SUPPORTED_LOCALES } from '$lib/i18n.js';
   import { browser } from '$app/environment';
-  import { SUPPORTED_LOCALES } from '$lib/i18n.js';
   import { isCompactMode, leftSidebarOpen } from '$lib/stores/layoutStore.js';
   import { recordToolUsed } from '$lib/stores/userPrefsStore.js';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
@@ -11,6 +10,9 @@
   import SeoHead from '$lib/components/SeoHead.svelte';
 
   let { children } = $props();
+
+  // SSR 同步设定当前路由语言，保证 /zh/* 预渲染 HTML 正文全为中文
+  syncLocale($page.params.locale === 'zh' ? 'zh' : 'en');
 
   function closeOverlays() {
     leftSidebarOpen.set(false);

@@ -3,6 +3,7 @@
  */
 import { writable, get } from 'svelte/store';
 import { browser } from '$app/environment';
+import { localeState } from './localeState.svelte.js';
 import {
   AGENT_PROMPT_TOOL_SPEC_DETAIL_EN,
   AGENT_PROMPT_TOOL_SPEC_DETAIL_ZH,
@@ -2030,6 +2031,11 @@ const translations = {
 
 function detectLocale() {
   if (!browser) return 'en';
+  if (typeof window !== 'undefined' && window.location?.pathname) {
+    const p = window.location.pathname;
+    if (p === '/zh' || p.startsWith('/zh/')) return 'zh';
+    if (p === '/en' || p.startsWith('/en/')) return 'en';
+  }
   if (typeof localStorage !== 'undefined') {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'zh' || saved === 'en') return saved;
@@ -2041,10 +2047,30 @@ function detectLocale() {
   return 'en';
 }
 
-export const locale = writable(detectLocale());
+const initialLocale = detectLocale();
+localeState.current = initialLocale;
+
+export const locale = writable(initialLocale);
+
+/**
+ * 同步当前渲染语言（供 SSR 与路由挂载瞬间对齐，不触发 localStorage 写入）
+ * @param {string | undefined} lang
+ */
+export function syncLocale(lang) {
+  if (lang !== 'zh' && lang !== 'en') return;
+  if (localeState.current !== lang) {
+    localeState.current = lang;
+  }
+  if (get(locale) !== lang) {
+    locale.set(lang);
+  }
+}
 
 export function setLocale(lang) {
   if (lang !== 'zh' && lang !== 'en') return;
+  if (localeState.current !== lang) {
+    localeState.current = lang;
+  }
   locale.set(lang);
   if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, lang);
   if (typeof document !== 'undefined') {
@@ -2054,7 +2080,7 @@ export function setLocale(lang) {
 
 export function t(key) {
   const keys = key.split('.');
-  const dict = translations[get(locale)] || translations.en;
+  const dict = translations[localeState.current] || translations.en;
   let obj = dict;
   for (const k of keys) {
     obj = obj?.[k];

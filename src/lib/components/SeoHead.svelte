@@ -25,10 +25,7 @@
   <link rel="alternate" hreflang="en" href={headData.urlEn} />
   <link rel="alternate" hreflang="zh-CN" href={headData.urlZh} />
   <link rel="alternate" hreflang="x-default" href={headData.urlEn} />
-  <meta
-    name="robots"
-    content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
-  />
+  <meta name="robots" content={headData.robotsContent} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={headData.siteBrand} />
   <meta property="og:locale" content={headData.ogLocale} />

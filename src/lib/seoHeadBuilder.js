@@ -60,6 +60,10 @@ export function buildSeoHeadData(pathname, localeParam) {
   const siteBrand = tLang(lang, 'seo.siteBrand');
   const ogImage = `${siteOrigin}/cloudcreate-rounded-bg.png`;
   const pageLang = lang === 'zh' ? 'zh-CN' : 'en';
+  const isNoindex = logicalPath === '/framework' || logicalPath === '/styleguide';
+  const robotsContent = isNoindex
+    ? 'noindex, follow'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
 
   /** @type {Array<Record<string, unknown>>} */
   const schemas = [
@@ -111,6 +115,20 @@ export function buildSeoHeadData(pathname, localeParam) {
         url: siteOrigin,
       },
     });
+    if (logicalPath !== '/tools') {
+      const homeLabel = lang === 'zh' ? '首页' : 'Home';
+      const toolsLabel = lang === 'zh' ? '工具' : 'Tools';
+      const currentLabel = texts.title.split(' · ')[0] || texts.title;
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: homeLabel, item: `${siteOrigin}/${lang}` },
+          { '@type': 'ListItem', position: 2, name: toolsLabel, item: `${siteOrigin}/${lang}/tools` },
+          { '@type': 'ListItem', position: 3, name: currentLabel, item: canonicalUrl },
+        ],
+      });
+    }
   } else {
     schemas.push({
       '@context': 'https://schema.org',
@@ -160,6 +178,7 @@ export function buildSeoHeadData(pathname, localeParam) {
     ogLocale,
     siteBrand,
     ogImage,
+    robotsContent,
     schemas,
   };
 }
@@ -179,6 +198,7 @@ export function renderStaticSeoHeadHtml(pathname) {
   const siteBrandAttr = escapeHtmlAttr(data.siteBrand);
   const ogImageAttr = escapeHtmlAttr(data.ogImage);
   const ogLocaleAttr = escapeHtmlAttr(data.ogLocale);
+  const robotsAttr = escapeHtmlAttr(data.robotsContent);
 
   const lines = [
     `<title data-seo-ssr="1">${title}</title>`,
@@ -187,7 +207,7 @@ export function renderStaticSeoHeadHtml(pathname) {
     `<link data-seo-ssr="1" rel="alternate" hreflang="en" href="${urlEnAttr}" />`,
     `<link data-seo-ssr="1" rel="alternate" hreflang="zh-CN" href="${urlZhAttr}" />`,
     `<link data-seo-ssr="1" rel="alternate" hreflang="x-default" href="${urlEnAttr}" />`,
-    `<meta data-seo-ssr="1" name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />`,
+    `<meta data-seo-ssr="1" name="robots" content="${robotsAttr}" />`,
     `<meta data-seo-ssr="1" property="og:type" content="website" />`,
     `<meta data-seo-ssr="1" property="og:site_name" content="${siteBrandAttr}" />`,
     `<meta data-seo-ssr="1" property="og:locale" content="${ogLocaleAttr}" />`,
