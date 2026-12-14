@@ -20,8 +20,19 @@ function normalizeLogicalPath(logicalPath) {
 
 /** @type {Record<string, SeoSpec>} */
 const SEO_EXACT = {
-  '/': { template: 'home' },
+  '/': { template: 'verbatim', titleKey: 'seo.homeTitle', descKey: 'seo.homeDesc' },
   '/tools': { template: 'brand', titleKey: 'layout.toolsOverview', descKey: 'home.toolsOverviewIntro' },
+  '/image/resize': { template: 'brand', titleKey: 'seo.imageResizeTitle', descKey: 'seo.imageResizeDesc' },
+  '/image/rotate': { template: 'brand', titleKey: 'seo.imageRotateTitle', descKey: 'seo.imageRotateDesc' },
+  '/image/playstore': { template: 'brand', titleKey: 'seo.imagePlaystoreTitle', descKey: 'seo.imagePlaystoreDesc' },
+  '/image/compress': { template: 'brand', titleKey: 'seo.imageCompressTitle', descKey: 'seo.imageCompressDesc' },
+  '/image/appstore': { template: 'brand', titleKey: 'seo.imageAppstoreTitle', descKey: 'seo.imageAppstoreDesc' },
+  '/image/favicon': { template: 'brand', titleKey: 'seo.imageFaviconTitle', descKey: 'seo.imageFaviconDesc' },
+  '/image/gif': { template: 'brand', titleKey: 'seo.imageGifTitle', descKey: 'seo.imageGifDesc' },
+  '/pdf/merge': { template: 'brand', titleKey: 'seo.pdfMergeTitle', descKey: 'seo.pdfMergeDesc' },
+  '/pdf/split': { template: 'brand', titleKey: 'seo.pdfSplitTitle', descKey: 'seo.pdfSplitDesc' },
+  '/pdf/extract': { template: 'brand', titleKey: 'seo.pdfExtractTitle', descKey: 'seo.pdfExtractDesc' },
+  '/pdf/compress': { template: 'brand', titleKey: 'seo.pdfCompressTitle', descKey: 'seo.pdfCompressDesc' },
   '/css': { template: 'brand', titleKey: 'cssIndex.title', descKey: 'cssIndex.desc' },
   '/archive': { template: 'brand', titleKey: 'archiveIndex.title', descKey: 'archiveIndex.desc' },
   '/framework': { template: 'brand', titleKey: 'home.frameworkTitle', descKey: 'home.frameworkDesc' },

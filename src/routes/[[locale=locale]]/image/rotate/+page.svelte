@@ -18,6 +18,7 @@
   import BatchResultsTable from '$lib/components/BatchResultsTable.svelte';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
   import SliderWithInput from '$lib/components/common/SliderWithInput.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import { page } from '$app/stores';
   import { get } from 'svelte/store';
   import { browser } from '$app/environment';
@@ -280,6 +281,8 @@
       onDownloadAll={downloadAll}
     />
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={!!previewItem}

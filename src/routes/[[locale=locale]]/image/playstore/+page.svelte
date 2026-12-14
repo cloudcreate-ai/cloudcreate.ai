@@ -13,6 +13,7 @@
   import { get } from 'svelte/store';
   import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let sourceFile = $state(null);
   let sourcePreviewUrl = $state(null);
@@ -163,6 +164,8 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={previewOpen}

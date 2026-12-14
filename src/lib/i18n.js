@@ -56,6 +56,42 @@ const translations = {
     pageTitle: 'CloudCreate.ai – Creative toolkit for the AI era',
     seo: {
       siteBrand: 'CloudCreate.ai',
+      homeTitle: 'CloudCreate.ai — Free Online Image, PDF, Table & Archive Tools',
+      homeDesc:
+        'Free browser-based tools to scale, resize, compress, rotate & convert images, merge/split/extract PDFs, convert CSV/Excel, and unpack ZIP/RAR — 100% local, no upload.',
+      imageResizeTitle: 'Image Resizer & Scaler — Free Online, No Upload',
+      imageResizeDesc:
+        'Scale and resize images online by percentage, max width/height, long edge, or exact pixels. Batch export JPEG, PNG, WebP, and AVIF locally in your browser.',
+      imageRotateTitle: 'Rotate & Flip Image Online — Free 90°/180° Batch Rotator',
+      imageRotateDesc:
+        'Rotate JPG, PNG, WebP, or AVIF images 90°, 180°, or 270° and flip horizontally or vertically in one click. Free batch image rotator with local processing and no upload.',
+      imagePlaystoreTitle: 'Google Play Store Icon Generator (512×512 PNG, <1024KB) — Free',
+      imagePlaystoreDesc:
+        'Generate a Google Play Console–compliant 512×512 sRGB PNG app icon under 1024KB with automatic center square crop. Free, instant, and runs locally in your browser.',
+      imageCompressTitle: 'Compress Images Online Free (JPG, PNG, WebP, AVIF) — No Upload',
+      imageCompressDesc:
+        'Reduce image file size online with quality control, format conversion, and before/after slider preview. Batch compress locally in your browser with zero server uploads.',
+      imageAppstoreTitle: 'App Store Icon Generator (1024×1024 PNG, No Alpha) — Free',
+      imageAppstoreDesc:
+        'Export an Apple App Store–ready 1024×1024 PNG icon with square center crop and no transparency directly in your browser. Free and private.',
+      imageFaviconTitle: 'Free Favicon Generator (PNG & ICO Multi-Size) — No Upload',
+      imageFaviconDesc:
+        'Create multi-size PNG favicons (16×16 to 512×512) and favicon.ico from one image in your browser. Free, instant ZIP download, no upload.',
+      imageGifTitle: 'GIF Compressor Online Free — Shrink GIF Size & FPS Locally',
+      imageGifDesc:
+        'Compress animated GIFs in your browser by tuning frame rate (FPS), resolution scale, color palette, and dithering. Free with live preview and no upload.',
+      pdfMergeTitle: 'Merge PDF Online Free — Combine & Reorder PDFs Locally',
+      pdfMergeDesc:
+        'Combine multiple PDF files into one document and drag or click to reorder pages directly in your browser. Free, fast, and 100% local with no upload.',
+      pdfSplitTitle: 'Split PDF Online Free — Extract Single-Page PDFs to ZIP',
+      pdfSplitDesc:
+        'Split a PDF into individual single-page PDF files with visual thumbnail selection or page ranges (e.g. 1-3,5). Free browser tool with instant ZIP export.',
+      pdfExtractTitle: 'Extract PDF Pages Online Free — Visual Page Picker',
+      pdfExtractDesc:
+        'Pick specific pages or ranges from a PDF using visual thumbnails and export a clean new PDF locally in your browser. Free and private, no upload.',
+      pdfCompressTitle: 'Compress PDF Online Free — Shrink PDF Size in Browser',
+      pdfCompressDesc:
+        'Reduce PDF file size in your browser with adjustable raster scale, JPEG/PNG format, quality slider, and side-by-side page 1 preview. No server upload.',
       defaultDescription:
         'A creative toolkit for people and AI—tools, examples, and demos in your browser, ready to use. Images, PDF, tables, workflows, and more; processing stays on your device.',
       cliIntroTitle: 'CLI: Browser + local, better together',
@@ -1046,6 +1082,42 @@ const translations = {
     pageTitle: 'CloudCreate.ai – AI时代的创意工具集',
     seo: {
       siteBrand: 'CloudCreate.ai',
+      homeTitle: 'CloudCreate.ai — 免费在线图片、PDF、表格与压缩包工具（本地处理）',
+      homeDesc:
+        '免费纯浏览器本地工具集：图片缩放、压缩、旋转、格式转换与图标生成，PDF 合并/拆分/提取/压缩，表格转换及 ZIP/RAR 解压，文件不上传服务器。',
+      imageResizeTitle: '免费在线图片缩放与改尺寸（无上传、支持批量）',
+      imageResizeDesc:
+        '支持按百分比缩放、限制宽高、长边或精确像素调整图片尺寸，支持 JPEG/PNG/WebP/AVIF 批量导出，全程浏览器本地处理不上传。',
+      imageRotateTitle: '免费在线图片旋转与镜像翻转（90°/180° 批量处理）',
+      imageRotateDesc:
+        '一键将 JPG、PNG、WebP、AVIF 图片旋转 90°/180°/270° 或水平/垂直镜像翻转，支持批量导出，本地处理无需上传。',
+      imagePlaystoreTitle: 'Google Play 应用图标生成器（512×512 sRGB PNG ≤1024KB）',
+      imagePlaystoreDesc:
+        '一键生成符合 Google Play Console 审核规范的 512×512 sRGB PNG 图标（自动居中裁方且体积小于 1024KB），免费本地导出。',
+      imageCompressTitle: '免费在线图片压缩（JPG/PNG/WebP/AVIF，不上传服务器）',
+      imageCompressDesc:
+        '在浏览器本地批量压缩图片并支持格式转换与前后滑动对比，自由调节质量参数，文件不上传。',
+      imageAppstoreTitle: 'App Store 图标生成器（1024×1024 无透明 PNG）',
+      imageAppstoreDesc:
+        '在浏览器一键导出符合 Apple App Store 规范的 1024×1024 方形无透明通道 PNG 图标，免费本地处理。',
+      imageFaviconTitle: '免费在线 Favicon 图标生成器（多尺寸 PNG 与 ICO）',
+      imageFaviconDesc:
+        '一张图片一键生成 16×16 到 512×512 多尺寸 PNG 与 favicon.ico 并打包下载，本地处理无需上传。',
+      imageGifTitle: '免费在线 GIF 压缩工具（调帧率、尺寸与调色板）',
+      imageGifDesc:
+        '在浏览器本地压缩动图 GIF，支持调节帧率 FPS、缩放尺寸、颜色数与抖动并实时预览，文件不上传。',
+      pdfMergeTitle: '免费在线 PDF 合并工具（支持排序、本地不上传）',
+      pdfMergeDesc:
+        '在浏览器中本地合并多个 PDF 文件，支持拖拽与按钮调整顺序并一键导出，无需上传服务器。',
+      pdfSplitTitle: '免费在线 PDF 拆分工具（缩略图选页、打包 ZIP）',
+      pdfSplitDesc:
+        '通过缩略图点选或页码范围将 PDF 拆分为独立单页 PDF 并打包为 ZIP 下载，本地处理更安全。',
+      pdfExtractTitle: '免费在线 PDF 页面提取工具（可视选页导出新 PDF）',
+      pdfExtractDesc:
+        '可视化勾选或输入页码范围提取所需 PDF 页面并生成新文档，纯浏览器本地处理不上传。',
+      pdfCompressTitle: '免费在线 PDF 压缩工具（本地栅格化瘦身与首页对比）',
+      pdfCompressDesc:
+        '在浏览器本地减小 PDF 体积，可调栅格倍率、位图格式与 JPEG 质量，并支持第 1 页前后对比预览。',
       defaultDescription:
         '面向人与 AI 的创意工具集：工具、样例与演示，浏览器内开箱即用。图片、PDF、表格、工作流等，处理在本地完成。',
       cliIntroTitle: 'CLI 介绍：与浏览器互补',
