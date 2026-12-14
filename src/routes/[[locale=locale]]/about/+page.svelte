@@ -5,7 +5,7 @@
   import { page } from '$app/stores';
   import { locale } from '$lib/i18n.js';
   import { localePath } from '$lib/localePath.js';
-  import { siteAboutOrigin, siteCompany, siteGithubUrl } from '$lib/siteConfig.js';
+  import { siteAboutOrigin, siteCompany, siteGithubOrgUrl, siteGithubUrl } from '$lib/siteConfig.js';
   import WorkspacePageShell from '$lib/components/layout/WorkspacePageShell.svelte';
 
   const isZh = $derived(
@@ -73,6 +73,74 @@
           {
             title: 'Multi-Platform Distribution',
             desc: 'Go-to-market marketing, distribution, and operational support to maximize global reach.',
+          },
+        ],
+  );
+
+  const openSourceRepos = $derived(
+    isZh
+      ? [
+          {
+            name: 'cloudcreate.ai',
+            url: siteGithubUrl,
+            tag: 'Svelte',
+            desc: '本站全部浏览器创意工具与前端界面源码。',
+          },
+          {
+            name: 'cloudcreate-lib',
+            url: `${siteGithubOrgUrl}/cloudcreate-lib`,
+            tag: 'JavaScript · MIT',
+            desc: '网站与 CLI 共用的核心处理库（@cloudcreate/core），涵盖图片、PDF、表格与压缩包处理。',
+          },
+          {
+            name: 'cloudcreate-cli',
+            url: `${siteGithubOrgUrl}/cloudcreate-cli`,
+            tag: 'CLI',
+            desc: '面向终端与 AI Agent 的命令行工具集，方便在脚本与本地批处理中直接调用。',
+          },
+          {
+            name: 'cloudcreate.ai.skills',
+            url: `${siteGithubOrgUrl}/cloudcreate.ai.skills`,
+            tag: 'Agent Skills · MIT',
+            desc: '面向外部 AI Agent 的使用技能说明，帮助 Agent 正确发现并调用 CloudCreate 工具。',
+          },
+          {
+            name: 'adsense-checklist & geo-checklist',
+            url: `${siteGithubOrgUrl}/adsense-checklist`,
+            tag: 'TypeScript',
+            desc: '面向站长与 Agent 的开源网站检查工具，辅助排查 AdSense 上线准备度与 GEO/SEO 规范。',
+          },
+        ]
+      : [
+          {
+            name: 'cloudcreate.ai',
+            url: siteGithubUrl,
+            tag: 'Svelte',
+            desc: 'Source code for this human–AI browser creative toolkit website.',
+          },
+          {
+            name: 'cloudcreate-lib',
+            url: `${siteGithubOrgUrl}/cloudcreate-lib`,
+            tag: 'JavaScript · MIT',
+            desc: 'Shared core processing utilities (@cloudcreate/core) powering both the web UI and CLI.',
+          },
+          {
+            name: 'cloudcreate-cli',
+            url: `${siteGithubOrgUrl}/cloudcreate-cli`,
+            tag: 'CLI',
+            desc: 'AI-native command-line toolkit for local automation and batch processing.',
+          },
+          {
+            name: 'cloudcreate.ai.skills',
+            url: `${siteGithubOrgUrl}/cloudcreate.ai.skills`,
+            tag: 'Agent Skills · MIT',
+            desc: 'Reusable skills that teach AI agents how to invoke CloudCreate.ai tools.',
+          },
+          {
+            name: 'adsense-checklist & geo-checklist',
+            url: `${siteGithubOrgUrl}/adsense-checklist`,
+            tag: 'TypeScript',
+            desc: 'Open-source CLI checklists for auditing website AdSense readiness and GEO/SEO health.',
           },
         ],
   );
@@ -146,6 +214,52 @@
       </div>
     </section>
 
+    <section class="info-section" aria-labelledby="about-opensource">
+      <div class="card preset-outlined-surface-200-800 info-company-card">
+        <div class="info-company-head">
+          <div>
+            <h2 id="about-opensource" class="info-h2 m-0">
+              {isZh ? '开源社区与 GitHub 组织' : 'Open Source on GitHub'}
+            </h2>
+            <p class="info-company-name">
+              github.com/cloudcreate-ai · {isZh ? '与 AI 协同创作（Cowork with AI in creative work）' : 'Cowork with AI in creative work.'}
+            </p>
+          </div>
+          <a
+            href={siteGithubOrgUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm preset-outlined-surface-200-800"
+          >
+            {isZh ? '访问 GitHub 组织' : 'Visit @cloudcreate-ai'}
+          </a>
+        </div>
+
+        <p class="info-body">
+          {isZh
+            ? '我们在 GitHub 组织 @cloudcreate-ai 下持续开源网页工具、核心处理库、命令行工具、AI Agent Skills 以及站长 SEO/AdSense 诊断脚本，欢迎查阅源码、提交 Issue 或参与贡献。'
+            : 'Under the @cloudcreate-ai GitHub organization, we open-source our web toolkit, shared processing core, CLI, AI agent skills, and website SEO/AdSense audit utilities. Explore the repositories, file issues, or contribute.'}
+        </p>
+
+        <div class="info-repo-grid">
+          {#each openSourceRepos as repo}
+            <a
+              href={repo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="info-repo-item"
+            >
+              <div class="info-repo-head">
+                <span class="info-repo-name">{repo.name}</span>
+                <span class="info-repo-tag">{repo.tag}</span>
+              </div>
+              <p class="info-card-desc">{repo.desc}</p>
+            </a>
+          {/each}
+        </div>
+      </div>
+    </section>
+
     <section class="info-section" aria-labelledby="about-links">
       <h2 id="about-links" class="info-h2">
         {isZh ? '延伸入口' : 'Explore more'}
@@ -165,11 +279,11 @@
         </a>
         <a
           class="btn preset-outlined-surface-200-800"
-          href={siteGithubUrl}
+          href={siteGithubOrgUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
-          GitHub
+          GitHub (@cloudcreate-ai)
         </a>
       </div>
     </section>
@@ -279,6 +393,45 @@
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+  }
+  .info-repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--ccw-border-soft);
+  }
+  .info-repo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--ccw-radius-button);
+    border: 1px solid var(--ccw-border-soft);
+    background: rgba(255, 255, 255, 0.02);
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .info-repo-item:hover {
+    border-color: var(--ccw-border-contrast);
+    background: rgba(255, 255, 255, 0.045);
+  }
+  .info-repo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .info-repo-name {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ccw-accent);
+    word-break: break-word;
+  }
+  .info-repo-tag {
+    font-size: 0.7rem;
+    color: var(--ccw-text-muted);
+    white-space: nowrap;
   }
   .info-links {
     display: flex;
