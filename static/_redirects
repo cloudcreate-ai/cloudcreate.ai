@@ -17,5 +17,7 @@
 /intro/* /en/intro/:splat 301
 /ai-spec /en/ai-spec 301
 /ai-spec/* /en/ai-spec/:splat 301
+/about /en/about 301
+/contact /en/contact 301
 /privacy /en/privacy 301
 /terms /en/terms 301

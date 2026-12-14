@@ -116,8 +116,16 @@ const translations = {
       termsTitle: 'Terms of Service',
       termsDesc:
         'Rules for using CloudCreate.ai: the service, acceptable use, third parties, liability limits, and how we may change the terms.',
+      aboutTitle: 'About Us',
+      aboutDesc:
+        'Learn about CloudCreate.ai, our privacy-first browser tools, and Xiamen Cloud Creativity Technology Co., Ltd. (about.cloudcreate.ai).',
+      contactTitle: 'Contact Us',
+      contactDesc:
+        'Get in touch with CloudCreate.ai for tool feedback, privacy questions, GitHub issues, or game publishing and business inquiries.',
     },
     legal: {
+      aboutTitle: 'About',
+      contactTitle: 'Contact',
       privacyTitle: 'Privacy Policy',
       termsTitle: 'Terms of Service',
       lastUpdated: 'Last updated:',
@@ -1142,8 +1150,16 @@ const translations = {
       termsTitle: '服务条款',
       termsDesc:
         '使用 CloudCreate.ai 的规则：服务说明、合规使用、第三方与责任限制、以及条款与站点变更方式。',
+      aboutTitle: '关于我们',
+      aboutDesc:
+        '了解 CloudCreate.ai 纯本地浏览器工具箱及其运营主体云上创意（厦门）科技有限公司（about.cloudcreate.ai）。',
+      contactTitle: '联系我们',
+      contactDesc:
+        '联系 CloudCreate.ai 团队反馈工具问题、咨询隐私政策、提交 GitHub Issue，或洽谈游戏发行与商务合作。',
     },
     legal: {
+      aboutTitle: '关于',
+      contactTitle: '联系',
       privacyTitle: '隐私政策',
       termsTitle: '服务条款',
       lastUpdated: '最后更新：',

@@ -2,7 +2,14 @@ import { tLang } from '$lib/i18n.js';
 import { getLogicalPath } from '$lib/localePath.js';
 import { buildSeoTexts, resolveSeo } from '$lib/seoMeta.js';
 import { getRouteStructuredData } from '$lib/seoStructuredData.js';
-import { siteOrigin } from '$lib/siteConfig.js';
+import {
+  siteAboutOrigin,
+  siteCompany,
+  siteContactEmail,
+  siteGithubOrgUrl,
+  siteOrigin,
+  siteServiceEmail,
+} from '$lib/siteConfig.js';
 
 /** @param {string} value */
 export function escapeHtmlAttr(value) {
@@ -76,8 +83,22 @@ export function buildSeoHeadData(pathname, localeParam) {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: siteBrand,
+      legalName: lang === 'zh' ? siteCompany.nameZh : siteCompany.nameEn,
       url: siteOrigin,
       logo: `${siteOrigin}/android-chrome-512x512.png`,
+      sameAs: [siteAboutOrigin, siteGithubOrgUrl],
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          contactType: 'customer support',
+          email: siteContactEmail,
+        },
+        {
+          '@type': 'ContactPoint',
+          contactType: 'sales',
+          email: siteServiceEmail,
+        },
+      ],
     },
     {
       '@context': 'https://schema.org',
@@ -135,9 +156,15 @@ export function buildSeoHeadData(pathname, localeParam) {
       });
     }
   } else {
+    const pageType =
+      logicalPath === '/about'
+        ? 'AboutPage'
+        : logicalPath === '/contact'
+          ? 'ContactPage'
+          : 'WebPage';
     schemas.push({
       '@context': 'https://schema.org',
-      '@type': 'WebPage',
+      '@type': pageType,
       name: texts.title,
       description: texts.description,
       url: canonicalUrl,

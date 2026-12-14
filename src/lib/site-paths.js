@@ -49,6 +49,8 @@ const PATHS_AFTER_LOCALE = [
   '/intro/core-lib',
   '/simple-snip',
   '/simple-snip/privacy',
+  '/about',
+  '/contact',
   '/privacy',
   '/terms',
 ];

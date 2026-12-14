@@ -62,6 +62,8 @@ const SEO_EXACT = {
     titleKey: 'seo.simpleSnipPrivacyTitle',
     descKey: 'seo.simpleSnipPrivacyDesc',
   },
+  '/about': { template: 'brand', titleKey: 'seo.aboutTitle', descKey: 'seo.aboutDesc' },
+  '/contact': { template: 'brand', titleKey: 'seo.contactTitle', descKey: 'seo.contactDesc' },
   '/privacy': { template: 'brand', titleKey: 'seo.privacyTitle', descKey: 'seo.privacyDesc' },
   '/terms': { template: 'brand', titleKey: 'seo.termsTitle', descKey: 'seo.termsDesc' },
 };

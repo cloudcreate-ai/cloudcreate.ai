@@ -19,6 +19,8 @@ const EXCLUDED_SUFFIXES = new Set([
 ]);
 
 const LOW_PRIORITY_SUFFIXES = new Set([
+  '/about',
+  '/contact',
   '/privacy',
   '/terms',
   '/simple-snip/privacy',

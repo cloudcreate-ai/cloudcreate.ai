@@ -2,7 +2,7 @@
   import { page } from '$app/stores';
   import { t } from '$lib/i18n.js';
   import { localePath } from '$lib/localePath.js';
-  import { siteContactEmail, siteGithubUrl } from '$lib/siteConfig.js';
+  import { siteGithubUrl } from '$lib/siteConfig.js';
 </script>
 
 <footer class="app-footer">
@@ -22,6 +22,10 @@
     <span class="app-footer-tagline">{t('home.subtitle')}</span>
   </div>
   <nav class="app-footer-legal" aria-label={t('layout.footerLegalNav')}>
+    <a class="app-footer-link" href={localePath($page.url.pathname, '/about')}>{t('legal.aboutTitle')}</a>
+    <span class="app-footer-sep" aria-hidden="true">·</span>
+    <a class="app-footer-link" href={localePath($page.url.pathname, '/contact')}>{t('legal.contactTitle')}</a>
+    <span class="app-footer-sep" aria-hidden="true">·</span>
     <a class="app-footer-link" href={localePath($page.url.pathname, '/ai-spec')}>AI Spec</a>
     <span class="app-footer-sep" aria-hidden="true">·</span>
     <a class="app-footer-link" href={localePath($page.url.pathname, '/privacy')}>{t('legal.privacyTitle')}</a>
@@ -35,13 +39,6 @@
       rel="noreferrer"
       title={t('layout.footerGithubTitle')}
       >GitHub</a
-    >
-    <span class="app-footer-sep" aria-hidden="true">·</span>
-    <a
-      class="app-footer-link"
-      href={'mailto:' + siteContactEmail}
-      title={t('layout.footerContactTitle')}
-      >{siteContactEmail}</a
     >
   </nav>
 </footer>
