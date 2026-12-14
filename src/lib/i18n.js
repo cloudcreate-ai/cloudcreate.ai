@@ -140,7 +140,6 @@ const translations = {
       categoryOverviewSection: 'Overview',
       categoryOverview: 'Overview',
       image: 'Image',
-      watermark: 'Watermark',
       pdf: 'PDF',
       table: 'Table tools',
       other: 'Other',
@@ -271,7 +270,6 @@ const translations = {
         archiveCompress: 'Create archive: pack files into a supported format in the browser.',
         archiveDecompress: 'Extract archive: unpack supported archive types in the browser.',
         archiveRar: 'RAR extract: unpack one unencrypted .rar file in the browser.',
-        watermarkGemini: 'Remove the standard visible Gemini corner mark from images, locally.',
         creativeBorderBeam: 'Border beam: a marketing-card border effect; adjust on the page.',
         creativeAiti:
           'AITI: links to the hosted SBTI-for-AI quiz and SBKPI repo; the quiz is not run inside CloudCreate.',
@@ -367,8 +365,6 @@ const translations = {
         'Page: “Extract archive” ({{currentUrl}}). Purpose: unpack ZIP, GZIP, TAR.GZ, BROTLI, and unencrypted RAR locally. File {{fileName}}. Explain what they will get; no query prefill. Do not unpack in chat. Reply in the user’s language.',
       archiveRar:
         'Page: “RAR extract” ({{currentUrl}}). Purpose: unpack one unencrypted .rar locally. File {{fileName}}. Password-protected RAR and split volumes are not supported. No query prefill. Do not unpack in chat. Reply in the user’s language.',
-      watermarkGemini:
-        'Page: “Gemini watermark remover” ({{currentUrl}}). Purpose: remove the standard visible Gemini corner mark in-browser. File {{fileName}}. Ethics/limitations on-page. No query prefill. Do not claim to process their image in chat. Reply in the user’s language.',
       creativeBorderBeam:
         'Page: “Border beam” demo ({{currentUrl}}). Purpose: preview a marketing card border effect. Size {{size}}, variant {{variant}}, theme {{theme}}, strength {{strength}}. Ask what look they want; they tune it on the page. Link: `size` = sm|md|line; `var`/`v` = colorful|mono|ocean|sunset; `theme`/`t` = dark|light|auto; `str` = 0–100. Reply in the user’s language.',
       creativeAiti:
@@ -470,24 +466,6 @@ const translations = {
       batchTitle: 'Image Batch (Spec Table)',
       batchDesc:
         'Batch-resize from a spec table—ideal for multi-channel creatives and store listing dimensions with per-row targets.',
-      watermarkGeminiTitle: 'Gemini Watermark Remover',
-      watermarkGeminiDesc:
-        'Remove the visible Gemini corner watermark locally (reverse alpha)—images never leave your device.',
-    },
-    watermarkGemini: {
-      title: 'Gemini Watermark Remover',
-      desc: 'Clean Gemini-visible watermarks in-browser with the open-source reverse-alpha engine—private, no upload, built for AI-era image hygiene.',
-      source: 'Image',
-      remove: 'Remove watermark',
-      disclaimer:
-        'Only for standard Gemini visible watermarks. Use at your own risk. If processing fails, try disabling canvas fingerprint-blocking extensions.',
-      credits: 'Engine:',
-      upstreamLink: 'GargantuaX/gemini-watermark-remover (MIT)',
-      loadImageFailed: 'Could not load image.',
-      encodeFailed: 'Could not encode result.',
-      metaHint: 'Engine:',
-      metaApplied: 'Removal applied',
-      metaSkipped: 'No removal applied',
     },
     compress: {
       title: 'Image Compress',
@@ -1174,7 +1152,6 @@ const translations = {
       categoryOverviewSection: '概览',
       categoryOverview: '概览',
       image: '图片',
-      watermark: '去水印',
       pdf: 'PDF 工具',
       table: '表格工具',
       other: '其他',
@@ -1300,7 +1277,6 @@ const translations = {
         archiveCompress: '「打压缩包」：在浏览器里把文件打成压缩包。',
         archiveDecompress: '「解压缩包」：在浏览器里解压支持的格式。',
         archiveRar: '「RAR 解压」：在浏览器里解压单个未加密的 .rar。',
-        watermarkGemini: '「角标去水印」：本机去除标准可见的 Gemini 角标样式。',
         creativeBorderBeam: '「Border Beam」：营销卡片流光边框演示，在页上调节观感。',
         creativeAiti:
           '「给 AI 的 SBTI / AITI」：外链 thedecklab 上的托管问卷与 SBKPI 开源；本站不内嵌答题。',
@@ -1392,8 +1368,6 @@ const translations = {
         '「解压缩包」页（{{currentUrl}}）。用途：在浏览器中解压 ZIP、GZIP、TAR.GZ、BROTLI 和未加密 RAR。文件 {{fileName}}。说清会产出什么。无 URL 预填。回复语言与用户一致即可。',
       archiveRar:
         '「RAR 解压」页（{{currentUrl}}）。用途：在浏览器中解压单个未加密 .rar。文件 {{fileName}}。不支持密码和分卷。无 URL 预填。不要在聊天里解压。回复语言与用户一致即可。',
-      watermarkGemini:
-        '「角标去水印」页（{{currentUrl}}）。用途：在浏览器中处理。文件 {{fileName}}。提醒合规/局限。无 URL 预填。勿在对话中声称已处理其图。回复语言与用户一致即可。',
       creativeBorderBeam:
         '「Border Beam」演示（{{currentUrl}}）。营销边框动效。当前：尺寸 {{size}}、变体 {{variant}}、主题 {{theme}}、强度 {{strength}}。问审美目标，在页上调节。参数：`size`、`var`、`theme`、`str` 等。回复语言与用户一致即可。',
       creativeAiti:
@@ -1468,23 +1442,6 @@ const translations = {
       gifToolDesc: '调节帧率、尺寸、调色板与背景合并，为网页与演示瘦身 GIF，全程本地处理。',
       batchTitle: '图片批处理（标准表）',
       batchDesc: '按规格表批量出图，匹配多渠道与商店尺寸，逐行对比目标与实际。',
-      watermarkGeminiTitle: 'Gemini 去水印',
-      watermarkGeminiDesc: '本地去除 Gemini 可见角标（反向 Alpha 混合），图片不上传，适合 AI 出图后处理。',
-    },
-    watermarkGemini: {
-      title: 'Gemini 去水印',
-      desc: '基于开源反向 Alpha 引擎，在浏览器内去除 Gemini 可见角标—零上传，面向 AI 出图的快速清理。',
-      source: '图片',
-      remove: '去除水印',
-      disclaimer:
-        '仅适用于 Gemini 标准可见水印。请自担风险；若处理失败，可尝试关闭 Canvas 指纹拦截类扩展。',
-      credits: '引擎来源：',
-      upstreamLink: 'GargantuaX/gemini-watermark-remover（MIT）',
-      loadImageFailed: '无法加载图片。',
-      encodeFailed: '无法编码输出。',
-      metaHint: '引擎状态：',
-      metaApplied: '已尝试去除水印',
-      metaSkipped: '未应用去除',
     },
     compress: {
       title: '图片压缩',

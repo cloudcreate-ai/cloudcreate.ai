@@ -21,7 +21,6 @@ const PATHS_AFTER_LOCALE = [
   '/pdf/split',
   '/pdf/extract',
   '/pdf/compress',
-  '/remove-watermark/gemini',
   '/image/compress',
   '/image/crop',
   '/image/resize',

@@ -133,10 +133,6 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_EN = {
     interpolate: 'currentUrl; fileName.',
     urlQuery: 'No prefill query.',
   },
-  watermarkGemini: {
-    interpolate: 'currentUrl; fileName.',
-    urlQuery: 'No prefill query.',
-  },
   creativeBorderBeam: {
     interpolate: 'currentUrl; size; variant; theme; strength.',
     urlQuery: 'size=sm|md|line; var|v; theme|t; str=0–100.',
@@ -298,10 +294,6 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_ZH = {
     urlQuery: '无预填 query。',
   },
   archiveRar: {
-    interpolate: 'currentUrl、fileName。',
-    urlQuery: '无预填 query。',
-  },
-  watermarkGemini: {
     interpolate: 'currentUrl、fileName。',
     urlQuery: '无预填 query。',
   },

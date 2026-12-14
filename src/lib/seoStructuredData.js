@@ -220,25 +220,6 @@ const ROUTE_HOWTO = {
           ],
         },
 
-  '/remove-watermark/gemini': (lang) =>
-    lang === 'zh'
-      ? {
-          name: '如何在线去除 Gemini 图片右下角可见水印',
-          steps: [
-            '上传带有 Gemini 右下角星标可见水印的原始图片（未二次裁剪或强压缩的原图效果最佳）。',
-            '点击「去除水印」，引擎会在浏览器本地自动检测水印区域并执行反向混合还原。',
-            '使用滑块对比前后差异，确认还原效果后下载无损 PNG 结果。',
-          ],
-        }
-      : {
-          name: 'How to remove visible Gemini watermarks online',
-          steps: [
-            'Upload an image containing the visible Gemini corner sparkle watermark (uncropped originals give the cleanest results).',
-            'Click Remove watermark to run automatic watermark detection and reverse alpha blending locally in your browser.',
-            'Compare before and after with the slider preview, then download the cleaned PNG.',
-          ],
-        },
-
   '/pdf': (lang) =>
     lang === 'zh'
       ? {
@@ -636,19 +617,6 @@ const ROUTE_PARAM_GUIDES = {
       : [
           { label: 'Zoom controls (25%–300%)', desc: 'Step in/out, type a custom zoom percentage, or reset to 100% to inspect sharpness and edges.' },
           { label: 'Image metadata bar', desc: 'Displays the active image’s format, natural pixel resolution, and file size.' },
-        ],
-
-  '/remove-watermark/gemini': (lang) =>
-    lang === 'zh'
-      ? [
-          { label: '自适应检测（Auto / 多轮还原）', desc: '自动定位 Gemini 标准角标位置与半透明 Alpha 混合模板，按需执行多轮反向去混合，未检测到水印会自动跳过避免误伤画面。' },
-          { label: '输出格式（PNG）', desc: '默认以无损 PNG 导出还原结果，避免再次 JPEG 压缩引入额外失真。' },
-          { label: '适用边界', desc: '仅针对可见的角标水印做像素还原，不影响 SynthID 等不可见数字水印；若图片已被裁剪或重缩放，可能无法精确匹配模板。' },
-        ]
-      : [
-          { label: 'Adaptive detection (Auto, multi-pass)', desc: 'Automatically locates the Gemini corner watermark alpha mask and applies reverse blending; skips cleanly if no watermark is detected.' },
-          { label: 'Lossless PNG export', desc: 'Saves results as lossless PNG so no extra JPEG compression artifacts are introduced.' },
-          { label: 'Scope & limitations', desc: 'Targets only the visible corner sparkle mark (does not remove invisible SynthID watermarks). Heavily cropped or resized images may not match the template.' },
         ],
 
   '/pdf': (lang) =>
@@ -1125,29 +1093,6 @@ const ROUTE_FAQS = {
           {
             question: 'Does the previewer upload my local images?',
             answer: 'No. Files are read directly in memory via local object URLs and revoked automatically when you clear or leave the page.',
-          },
-        ],
-
-  '/remove-watermark/gemini': (lang) =>
-    lang === 'zh'
-      ? [
-          {
-            question: '去水印是如何实现的？会上传图片到 AI 服务器重绘吗？',
-            answer: '不会上传，也不使用 AI 重绘。工具在浏览器本地通过精确的反向 Alpha 混合数学运算还原被半透明角标覆盖的原始像素。',
-          },
-          {
-            question: '为什么有些图片提示已跳过或还原后仍有轻微痕迹？',
-            answer: '如果图片不是 Gemini 原尺寸导出图（例如经过微信/社媒二次压缩、裁剪或缩放），角标位置与透明度会发生变化，导致无法完全匹配模板。',
-          },
-        ]
-      : [
-          {
-            question: 'Does this upload my image or use generative AI inpainting?',
-            answer: 'Neither. It runs completely locally in your browser using deterministic reverse alpha blending to recover the underlying pixels.',
-          },
-          {
-            question: 'Why was my image skipped or left with faint artifacts?',
-            answer: 'Images that were resized, cropped, or heavily recompressed after export from Gemini no longer match the exact corner alpha mask template.',
           },
         ],
 

@@ -117,8 +117,7 @@ export function buildSeoHeadData(pathname, localeParam) {
     logicalPath.startsWith('/css') ||
     logicalPath.startsWith('/archive') ||
     logicalPath.startsWith('/workflow') ||
-    logicalPath.startsWith('/markdown') ||
-    logicalPath.startsWith('/remove-watermark');
+    logicalPath.startsWith('/markdown');
 
   if (isToolLike) {
     schemas.push({
