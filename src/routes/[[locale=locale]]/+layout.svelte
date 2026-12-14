@@ -3,19 +3,17 @@
   import { setLocale } from '$lib/i18n.js';
   import { browser } from '$app/environment';
   import { SUPPORTED_LOCALES } from '$lib/i18n.js';
-  import { isCompactMode, leftSidebarOpen, aiPanelOpen } from '$lib/stores/layoutStore.js';
+  import { isCompactMode, leftSidebarOpen } from '$lib/stores/layoutStore.js';
   import { recordToolUsed } from '$lib/stores/userPrefsStore.js';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
   import AppSidebar from '$lib/components/layout/AppSidebar.svelte';
   import AppFooter from '$lib/components/layout/AppFooter.svelte';
-  import AiChatPanel from '$lib/components/layout/AiChatPanel.svelte';
   import SeoHead from '$lib/components/SeoHead.svelte';
 
   let { children } = $props();
 
   function closeOverlays() {
     leftSidebarOpen.set(false);
-    aiPanelOpen.set(false);
   }
 
   $effect(() => {
@@ -62,7 +60,7 @@
     >
       <AppSidebar />
     </aside>
-    {#if $isCompactMode && ($leftSidebarOpen || $aiPanelOpen)}
+    {#if $isCompactMode && $leftSidebarOpen}
       <button
         type="button"
         class="app-shell-backdrop"
@@ -70,19 +68,11 @@
         aria-label="Close"
       ></button>
     {/if}
-    <!-- 工作区：始终显示，最小宽度 -->
+    <!-- 工作区：占满剩余宽度 -->
     <main
       class="app-shell-workspace"
       style="flex: 1 1 0%; min-width: 320px; height: 100%; overflow: auto; padding: 0.75rem; background: var(--ccw-bg-panel); border: 1px solid var(--ccw-border-soft); border-radius: var(--ccw-radius-card); box-shadow: var(--ccw-shadow-soft);"
     >{@render children()}</main>
-    <!-- 右侧 AI：大屏正常，小屏折叠时窄条，展开时覆盖 -->
-    <aside
-      class="app-shell-ai"
-      class:app-shell-ai-overlay={$isCompactMode && $aiPanelOpen}
-      class:app-shell-ai-collapsed={$isCompactMode && !$aiPanelOpen}
-    >
-      <AiChatPanel />
-    </aside>
   </div>
   <footer class="app-shell-footer"><AppFooter /></footer>
 </div>

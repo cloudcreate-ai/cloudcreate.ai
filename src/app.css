@@ -105,14 +105,6 @@ body,
   overflow: auto;
   padding: 0.75rem;
 }
-/* 右栏 AI 面板：宽度由子组件决定（展开 280px/收起 36px），紧贴右侧，占满高度 */
-.app-shell-ai {
-  flex: 0 0 auto;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
 
 /* 小屏响应式：侧边栏折叠/覆盖 */
 .app-shell-sidebar-collapsed {
@@ -130,19 +122,6 @@ body,
   width: 200px !important;
   z-index: 100;
   box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
-}
-.app-shell-ai-collapsed {
-  width: 36px !important;
-  min-width: 36px !important;
-}
-.app-shell-ai-overlay {
-  position: fixed !important;
-  right: 0;
-  top: 40px;
-  bottom: 24px;
-  width: 280px !important;
-  z-index: 100;
-  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
 }
 .app-shell-backdrop {
   position: fixed;

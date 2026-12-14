@@ -11,7 +11,9 @@
   import { get } from 'svelte/store';
   import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
 
-  const isZh = $derived($locale === 'zh');
+  const isZh = $derived(
+    $page.params.locale === 'zh' || ($page.params.locale !== 'en' && $locale === 'zh'),
+  );
 
   $effect(() => {
     return registerAgentPrompt({

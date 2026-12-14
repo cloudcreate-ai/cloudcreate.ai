@@ -22,6 +22,8 @@
     <span class="app-footer-tagline">{t('home.subtitle')}</span>
   </div>
   <nav class="app-footer-legal" aria-label={t('layout.footerLegalNav')}>
+    <a class="app-footer-link" href={localePath($page.url.pathname, '/ai-spec')}>AI Spec</a>
+    <span class="app-footer-sep" aria-hidden="true">·</span>
     <a class="app-footer-link" href={localePath($page.url.pathname, '/privacy')}>{t('legal.privacyTitle')}</a>
     <span class="app-footer-sep" aria-hidden="true">·</span>
     <a class="app-footer-link" href={localePath($page.url.pathname, '/terms')}>{t('legal.termsTitle')}</a>

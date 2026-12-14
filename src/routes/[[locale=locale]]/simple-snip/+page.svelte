@@ -9,7 +9,12 @@
   import { get } from 'svelte/store';
   import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
 
-  const isZh = $derived($locale === 'zh');
+  const SIMPLE_SNIP_REPO_URL = 'https://github.com/zhangzhibin/better-snip';
+  const SIMPLE_SNIP_RELEASE_URL = 'https://github.com/zhangzhibin/better-snip/releases/tag/v1.1.0';
+
+  const isZh = $derived(
+    $page.params.locale === 'zh' || ($page.params.locale !== 'en' && $locale === 'zh'),
+  );
 
   $effect(() => {
     return registerAgentPrompt({
@@ -30,6 +35,25 @@
         </p>
       </div>
     </header>
+
+    <div class="snip-actions">
+      <a
+        class="btn btn-sm preset-filled-primary-500"
+        href={SIMPLE_SNIP_RELEASE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {isZh ? '下载 v1.1.0（GitHub Releases）' : 'Download v1.1.0 (GitHub Releases)'}
+      </a>
+      <a
+        class="btn btn-sm preset-outlined-surface-200-800"
+        href={SIMPLE_SNIP_REPO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {isZh ? 'GitHub 源码仓库' : 'GitHub Repository'}
+      </a>
+    </div>
 
     <p class="snip-p">
       {isZh
@@ -116,7 +140,9 @@
     <p class="snip-p">
       {isZh ? '发送邮件到 ' : 'Email '}
       <a href="mailto:contact@cloudcreate.ai">contact@cloudcreate.ai</a>
-      {isZh ? '。' : '.'}
+      {isZh ? '，或在 ' : ', or visit '}
+      <a href={SIMPLE_SNIP_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+      {isZh ? ' 查看源码与反馈问题。' : ' for source code and issues.'}
       {' '}
       <a href={localePath($page.url.pathname, '/simple-snip/privacy')}>
         {isZh ? '隐私政策' : 'Privacy policy'}
@@ -148,6 +174,12 @@
     margin: 0.25rem 0 0;
     color: var(--ccw-text-muted);
     font-size: 0.95rem;
+  }
+  .snip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0 0 1.1rem;
   }
   .snip-h2 {
     margin: 1.15rem 0 0.45rem;

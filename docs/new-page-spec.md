@@ -16,17 +16,15 @@
 - [ ] 如有必要，补充路由级结构化数据（`src/lib/seoStructuredData.js`）
 - [ ] 页面 title/description 与内容语义一致（避免标题党）
 
-## 3) AI 助理接入（必做）
+## 3) AI / Agent 目录接入（`/ai-spec` 与 `llm.txt`）
 
-- [ ] 页面内注册 `registerAgentPrompt(...)`
-- [ ] `templateKey` 使用专用键（不要依赖 generic fallback）
-- [ ] 在 `src/lib/i18n.js` 中补齐：
-  - [ ] `agentPrompt.<pageKey>`
-  - [ ] `agentPrompt.panelBrief.<pageKey>`
+> 注：在接入真正可交互、可辅助配置参数的后端 AI 助手之前，主布局已移除右侧常驻静态提示词栏。新页面不再强制要求右侧栏可视化展示，但仍建议保持 `/ai-spec` 与 `/ai-spec/llm.txt` 的机器可读目录同步。
+
 - [ ] 在 `llm` 目录链路中补齐：
   - [ ] `src/lib/toolPageSpec/registry.js` 新增 `id/path/titleKey`
+  - [ ] `src/lib/i18n.js` 中补齐 `agentPrompt.panelBrief.<pageKey>`（供 `/ai-spec` 用途摘要使用）
   - [ ] `src/lib/i18n/agentPromptToolSpecData.js` 新增 `toolSpecDetail.<id>.interpolate/urlQuery`（中英文）
-- [ ] 复制按钮文案与 AI 面板预览可正常显示
+- [ ] （可选）如需提前预留前端上下文注册，可调用 `registerAgentPrompt(...)` 并补齐 `agentPrompt.<pageKey>`。
 
 推荐注册样板：
 
@@ -54,7 +52,6 @@ $effect(() => {
 
 - [ ] `npm run build` 通过
 - [ ] 左侧入口可见且跳转正确
-- [ ] 右侧 AI 面板可复制专属提示词（非 generic）
 - [ ] `/{locale}/ai-spec` 与 `/{locale}/ai-spec/llm.txt` 已包含新页面说明
 - [ ] 新页面包含在 `sitemap.xml`
 

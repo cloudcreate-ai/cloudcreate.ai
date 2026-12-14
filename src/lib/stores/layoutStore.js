@@ -4,8 +4,8 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 
-/** 右侧 AI 面板是否展开，默认 true */
-export const aiPanelOpen = writable(true);
+/** 右侧 AI 面板状态（暂已从主布局下线，保留供后续接入交互式 AI 助手复用） */
+export const aiPanelOpen = writable(false);
 
 /** 左侧导航栏是否展开（小屏覆盖模式下使用） */
 export const leftSidebarOpen = writable(false);
