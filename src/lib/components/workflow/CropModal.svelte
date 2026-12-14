@@ -211,7 +211,7 @@
       <div class="crop-modal-toolbar">
         <span class="crop-modal-label">{t("crop.modalRatio")}:</span>
         <select
-          class="select select-sm w-24"
+          class="select select-sm w-auto min-w-24"
           value={aspectMode}
           onchange={(e) => {
             aspectMode = e.currentTarget.value;

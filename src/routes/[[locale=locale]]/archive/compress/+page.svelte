@@ -19,6 +19,7 @@
   import { formatFileSize } from '$lib/imageProcessor.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import {
     compressZip,
     compressGzip,
@@ -254,4 +255,6 @@
   {#if error}
     <p class="text-sm text-error-500 mb-4">{error}</p>
   {/if}
+
+  <ToolFaqSection />
 </div>

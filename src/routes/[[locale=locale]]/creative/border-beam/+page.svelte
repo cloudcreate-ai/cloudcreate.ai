@@ -77,7 +77,7 @@
     <div class="flex flex-wrap gap-4 items-end">
       <div class="flex flex-col gap-0.5">
         <label for="beam-size" class="text-xs text-surface-600-400">{t('creative.controlSize')}</label>
-        <select id="beam-size" bind:value={beamSize} class="select preset-outlined-surface-200-800 min-w-36">
+        <select id="beam-size" bind:value={beamSize} class="select preset-outlined-surface-200-800 w-auto min-w-36">
           <option value="sm">{t('creative.sizeSm')}</option>
           <option value="md">{t('creative.sizeMd')}</option>
           <option value="line">{t('creative.sizeLine')}</option>
@@ -85,7 +85,7 @@
       </div>
       <div class="flex flex-col gap-0.5">
         <label for="beam-variant" class="text-xs text-surface-600-400">{t('creative.controlVariant')}</label>
-        <select id="beam-variant" bind:value={colorVariant} class="select preset-outlined-surface-200-800 min-w-36">
+        <select id="beam-variant" bind:value={colorVariant} class="select preset-outlined-surface-200-800 w-auto min-w-36">
           <option value="colorful">{t('creative.variantColorful')}</option>
           <option value="mono">{t('creative.variantMono')}</option>
           <option value="ocean">{t('creative.variantOcean')}</option>
@@ -94,7 +94,7 @@
       </div>
       <div class="flex flex-col gap-0.5">
         <label for="beam-theme" class="text-xs text-surface-600-400">{t('creative.controlTheme')}</label>
-        <select id="beam-theme" bind:value={beamTheme} class="select preset-outlined-surface-200-800 min-w-32">
+        <select id="beam-theme" bind:value={beamTheme} class="select preset-outlined-surface-200-800 w-auto min-w-32">
           <option value="dark">{t('creative.themeDark')}</option>
           <option value="light">{t('creative.themeLight')}</option>
           <option value="auto">{t('creative.themeAuto')}</option>

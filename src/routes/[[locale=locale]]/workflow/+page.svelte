@@ -32,6 +32,7 @@
   import StepDetailPanel from '$lib/components/workflow/StepDetailPanel.svelte';
   import CropModal from '$lib/components/workflow/CropModal.svelte';
   import ToolPageFavoriteButton from '$lib/components/ToolPageFavoriteButton.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   const DEFAULT_STEPS = [
     { type: 'input' },
@@ -654,6 +655,7 @@
     </div>
   {/if}
 </main>
+<ToolFaqSection />
 </div>
 
 <style>

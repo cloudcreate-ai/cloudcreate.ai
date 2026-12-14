@@ -25,6 +25,7 @@
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
   import SliderWithInput from '$lib/components/common/SliderWithInput.svelte';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   /** @type {any} */
   let getDocumentRef = $state(null);
@@ -346,7 +347,7 @@
         <label for="pdf-compress-format" class="text-xs text-surface-600-400 whitespace-nowrap">{t('pdfCompress.pageFormat')}</label>
         <select
           id="pdf-compress-format"
-          class="select select-sm preset-outlined-surface-200-800 text-xs py-1 px-2 min-w-0 max-w-32"
+          class="select select-sm preset-outlined-surface-200-800 text-xs w-auto min-w-28"
           bind:value={pageImageFormat}
           disabled={processing || !sourceBuffer}
         >
@@ -431,4 +432,6 @@
     />
     <p class="text-xs text-surface-500-500 mb-4 m-0">{t('pdfCompress.compareHint')}</p>
   {/if}
+
+  <ToolFaqSection />
 </div>

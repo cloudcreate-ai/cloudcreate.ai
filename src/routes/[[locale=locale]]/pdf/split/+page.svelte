@@ -14,6 +14,7 @@
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
   import PdfPagePicker from '$lib/components/pdf/PdfPagePicker.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import {
     URL_SYNC_DEBOUNCE_MS,
     hasUrlSearchParams,
@@ -349,6 +350,8 @@
   {#if error}
     <p class="text-sm text-error-500 mb-4">{error}</p>
   {/if}
+
+  <ToolFaqSection />
 </div>
 
 <style>

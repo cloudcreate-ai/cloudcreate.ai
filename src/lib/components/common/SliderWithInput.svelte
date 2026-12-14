@@ -48,12 +48,20 @@
   }
   .input-num {
     flex-shrink: 0;
+    min-height: 28px;
     text-align: center;
-    padding: 0.25rem 0.35rem;
-    border: 1px solid var(--ccw-border-soft, #444);
-    border-radius: var(--ccw-radius-card, 6px);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--ccw-text-primary, #eee);
-    font-size: 0.9rem;
+    padding: 3px 6px;
+    border: 1px solid var(--ccw-border-contrast);
+    border-radius: var(--ccw-radius-button);
+    background: var(--ccw-bg-base);
+    color: var(--ccw-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input-num:focus {
+    border-color: var(--ccw-accent);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--ccw-focus-ring);
   }
 </style>

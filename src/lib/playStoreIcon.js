@@ -146,17 +146,19 @@ function quantizeChannels(imageData, rgbBits, alphaBits) {
  * @returns {Promise<Uint8Array>}
  */
 async function encodePlayPng(imageData) {
-  const attempts = [
-    imageData,
-    quantizeChannels(imageData, 6, 8),
-    quantizeChannels(imageData, 5, 8),
-    quantizeChannels(imageData, 4, 8),
-    quantizeChannels(imageData, 4, 4),
-    quantizeChannels(imageData, 3, 2),
-    quantizeChannels(imageData, 2, 1),
+  /** @type {Array<() => ImageData>} */
+  const attemptFactories = [
+    () => imageData,
+    () => quantizeChannels(imageData, 6, 8),
+    () => quantizeChannels(imageData, 5, 8),
+    () => quantizeChannels(imageData, 4, 8),
+    () => quantizeChannels(imageData, 4, 4),
+    () => quantizeChannels(imageData, 3, 2),
+    () => quantizeChannels(imageData, 2, 1),
   ];
   let lastSize = 0;
-  for (const frame of attempts) {
+  for (const makeFrame of attemptFactories) {
+    const frame = makeFrame();
     const { buffer } = await encodeImage(frame, 'png');
     const tagged = tagPngAsSrgb(buffer);
     lastSize = tagged.byteLength;

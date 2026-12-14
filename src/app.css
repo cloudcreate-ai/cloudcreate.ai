@@ -157,6 +157,13 @@ body,
 .workspace-content-wide {
   width: min(100%, var(--ccw-layout-operation-max));
   max-width: var(--ccw-layout-operation-max);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.workspace-layout-operation > *,
+.workspace-content-wide > * {
+  flex-shrink: 0;
 }
 
 /* 工具页/创意页标题下的说明段落（与 styleguide 一致） */
@@ -194,13 +201,20 @@ button:focus-visible,
 }
 
 .btn {
-  border-radius: var(--ccw-radius-pill) !important;
-  border: 1px solid var(--ccw-border-soft) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  border-radius: var(--ccw-radius-button) !important;
+  border: 1px solid var(--ccw-border-contrast) !important;
   background: rgba(255, 255, 255, 0.04) !important;
   color: var(--ccw-text-primary) !important;
-  padding: 0.4rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  padding: 4px 14px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 .btn:hover:not(:disabled) {
@@ -213,12 +227,8 @@ button:focus-visible,
   cursor: not-allowed;
   box-shadow: none;
 }
+/* 表格/卡片内小按钮与 VS Code 小按钮密度一致（主按钮、描边按钮、文字按钮完全同高同圆角） */
 .btn.btn-sm {
-  padding: 0.25rem 0.8rem;
-  font-size: 0.75rem;
-}
-/* 表格/卡片内小主按钮与 VS Code 小按钮密度一致 */
-.btn.btn-sm.preset-filled-primary-500 {
   min-height: 24px;
   padding: 2px 10px;
   font-size: 0.75rem;
@@ -232,10 +242,10 @@ button:focus-visible,
   border-color: var(--ccw-border-contrast) !important;
 }
 .btn.preset-outlined-surface-200-800:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
   color: var(--ccw-text-primary) !important;
 }
-/* 全站主按钮：与 VS Code 默认蓝按钮一致，覆盖 .btn 的胶囊圆角 */
+/* 全站主按钮：与 VS Code 默认蓝按钮一致 */
 .btn.preset-filled-primary-500 {
   background: var(--ccw-btn-primary-bg) !important;
   border: 1px solid var(--ccw-btn-primary-border) !important;
@@ -253,13 +263,105 @@ button:focus-visible,
   border-color: var(--ccw-btn-primary-active-border) !important;
   box-shadow: inset 0 1px 2px color-mix(in srgb, black 35%, transparent) !important;
 }
+.btn.btn-ghost {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--ccw-text-secondary) !important;
+}
+.btn.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--ccw-text-primary) !important;
+}
+
+/* 全站工具栏/列表行内紧凑控制按钮（ZoomControls、PDF 工具栏、合并排序、GIF 播放等统一复用） */
+.control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--ccw-border-contrast);
+  border-radius: var(--ccw-radius-button);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ccw-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.control-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ccw-border-contrast) 65%, white);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ccw-text-primary);
+}
+.control-btn.is-active {
+  border-color: color-mix(in srgb, var(--ccw-accent) 78%, white);
+  background: rgba(10, 132, 255, 0.16);
+  color: #fff;
+}
+.control-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 全站统一输入框与下拉框：一致的深色底、清晰细描边、3px 圆角与高度 */
+.input,
+.select {
+  background-color: var(--ccw-bg-base) !important;
+  color: var(--ccw-text-primary) !important;
+  border: 1px solid var(--ccw-border-contrast) !important;
+  border-radius: var(--ccw-radius-button) !important;
+  box-shadow: none !important;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.input:not(textarea),
+.select {
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 8px !important;
+}
+.select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding: 0 28px 0 8px !important;
+  line-height: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23c8c8c8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.25 6 7.75l3.5-3.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 12px 12px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+textarea.input {
+  padding: 0.5rem 0.65rem;
+}
+.input:focus,
+.select:focus {
+  border-color: var(--ccw-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--ccw-focus-ring) !important;
+}
+.input:disabled,
+.select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.select option {
+  background-color: var(--ccw-bg-panel);
+  color: var(--ccw-text-primary);
+}
 
 /* 工具页内容块：与主操作区/其它区块的竖直节奏一致，可替代零散 mb-4 */
 .workspace-content-block {
   margin-bottom: var(--ccw-workspace-block-gap);
 }
 
-/* 工作区主操作行：仅负责排列与工具页行内尺寸（与 VS Code 工具栏按钮高度接近，不含 .btn-sm） */
+/* 工作区主操作行：居中排列 */
 .workspace-primary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -273,33 +375,4 @@ button:focus-visible,
 .workspace-primary-actions--tight {
   margin-top: 0;
   margin-bottom: 0;
-}
-.workspace-primary-actions .btn.preset-filled-primary-500:not(.btn-sm),
-.workspace-primary-actions .btn.preset-outlined-surface-200-800:not(.btn-sm) {
-  min-height: 28px;
-  padding: 4px 14px;
-  font-size: 0.8125rem;
-  border-radius: var(--ccw-radius-button) !important;
-  line-height: 1.3;
-  align-self: center;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
-}
-.workspace-primary-actions .btn.preset-filled-primary-500:not(.btn-sm) {
-  font-weight: 500;
-}
-.workspace-primary-actions .btn.preset-outlined-surface-200-800:not(.btn-sm) {
-  font-weight: 400;
-}
-.workspace-primary-actions .btn.preset-outlined-surface-200-800:not(.btn-sm):hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05) !important;
-  color: var(--ccw-text-primary) !important;
-}
-.btn.btn-ghost {
-  border-color: transparent !important;
-  background: transparent !important;
-  color: var(--ccw-text-secondary) !important;
-}
-.btn.btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05) !important;
-  color: var(--ccw-text-primary) !important;
 }

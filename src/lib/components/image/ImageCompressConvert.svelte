@@ -29,6 +29,7 @@
   import BatchResultsTable from '$lib/components/BatchResultsTable.svelte';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
   import SliderWithInput from '$lib/components/common/SliderWithInput.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   /** @type {{ defaultTargetFormat: string, configKey: string, titleKey: string, descKey: string, showSameAsOriginal?: boolean }} */
   let {
@@ -218,7 +219,7 @@
     <div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-0.5">
         <label for="format" class="text-xs text-surface-600-400">{t(formatLabelKey)}</label>
-        <select id="format" bind:value={targetFormat} class="select w-24">
+        <select id="format" bind:value={targetFormat} class="select w-auto min-w-28">
           {#if showSameAsOriginal}
             <option value="">{t('common.sameAsOriginal')}</option>
           {/if}
@@ -261,6 +262,8 @@
       onDownloadAll={downloadAll}
     />
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={!!previewItem}

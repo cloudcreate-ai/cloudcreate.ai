@@ -1,4 +1,5 @@
 <script>
+  import { onDestroy } from 'svelte';
   import { t } from '$lib/i18n.js';
   import { ENCODE_FORMATS } from '$lib/imageProcessor.js';
   import {
@@ -70,8 +71,11 @@
 
   $effect(() => {
     if (!browser) return;
-    if (!hasUrlSearchParams($page.url.search)) return;
-    const sp = searchStringToParams($page.url.search);
+    const raw = $page.url.search;
+    if (!hasUrlSearchParams(raw)) return;
+    const norm = raw.startsWith('?') ? raw.slice(1) : raw;
+    if (norm === lastSyncedSearch) return;
+    const sp = searchStringToParams(raw);
     if ([...sp.keys()].length === 0) return;
     const p = parseResizeQuery(sp);
     if (p.scaleMode != null) scaleMode = /** @type {typeof scaleMode} */ (p.scaleMode);
@@ -108,6 +112,7 @@
       quality
     ).toString();
     const h = setTimeout(() => {
+      lastSyncedSearch = next;
       replaceUrlSearchIfChanged(page, goto, next);
     }, URL_SYNC_DEBOUNCE_MS);
     return () => clearTimeout(h);
@@ -116,6 +121,71 @@
   let processing = $state(false);
   let error = $state('');
   let idCounter = 0;
+  let lastSyncedSearch = '';
+
+  const PERCENT_PRESETS = [25, 50, 75, 150];
+  const PIXEL_PRESETS = [800, 1080, 1280, 1920];
+
+  function positiveInt(value, fallback) {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) && n >= 1 ? n : fallback;
+  }
+
+  /** 根据当前缩放模式实时预估目标尺寸 */
+  function estimateDimensions(w, h) {
+    if (!w || !h) return null;
+    if (scaleMode === 'percent') {
+      const pct = Math.min(200, Math.max(1, Number(scalePercent) || 50)) / 100;
+      return { width: Math.max(1, Math.round(w * pct)), height: Math.max(1, Math.round(h * pct)) };
+    }
+    if (scaleMode === 'max') {
+      const mw = positiveInt(maxWidth, 1920);
+      const mh = positiveInt(maxHeight, 1080);
+      const ratio = Math.min(mw / w, mh / h, 1);
+      return { width: Math.max(1, Math.round(w * ratio)), height: Math.max(1, Math.round(h * ratio)) };
+    }
+    if (scaleMode === 'width') {
+      const tw = positiveInt(targetWidth, 1920);
+      const ratio = tw / w;
+      return { width: tw, height: Math.max(1, Math.round(h * ratio)) };
+    }
+    if (scaleMode === 'height') {
+      const th = positiveInt(targetHeight, 1080);
+      const ratio = th / h;
+      return { width: Math.max(1, Math.round(w * ratio)), height: th };
+    }
+    if (scaleMode === 'long') {
+      const tl = positiveInt(targetLong, 1920);
+      const longSide = Math.max(w, h);
+      const ratio = tl / longSide;
+      return { width: Math.max(1, Math.round(w * ratio)), height: Math.max(1, Math.round(h * ratio)) };
+    }
+    if (scaleMode === 'exact') {
+      return { width: positiveInt(targetWidth, 1920), height: positiveInt(targetHeight, 1080) };
+    }
+    return null;
+  }
+
+  const displayItems = $derived(
+    items.map((x) => {
+      if (x.width == null || x.height == null || x.newWidth != null) return x;
+      const est = estimateDimensions(x.width, x.height);
+      return est ? { ...x, estimatedWidth: est.width, estimatedHeight: est.height } : x;
+    }),
+  );
+
+  function applyPixelPreset(px) {
+    if (scaleMode === 'max') {
+      maxWidth = px;
+      maxHeight = px;
+    } else if (scaleMode === 'width') {
+      targetWidth = px;
+    } else if (scaleMode === 'height') {
+      targetHeight = px;
+    } else if (scaleMode === 'long') {
+      targetLong = px;
+    }
+  }
 
   $effect(() => {
     void scaleMode;
@@ -162,12 +232,12 @@
     const paramsOverrides = {
       resize: {
         scaleMode,
-        scalePercent,
-        maxWidth,
-        maxHeight,
-        targetWidth,
-        targetHeight,
-        targetLong,
+        scalePercent: Math.min(200, Math.max(1, Math.round(Number(scalePercent) || 50))),
+        maxWidth: positiveInt(maxWidth, 1920),
+        maxHeight: positiveInt(maxHeight, 1080),
+        targetWidth: positiveInt(targetWidth, 1920),
+        targetHeight: positiveInt(targetHeight, 1080),
+        targetLong: positiveInt(targetLong, 1920),
       },
       output: { targetFormat: targetFormat || undefined, quality },
     };
@@ -212,12 +282,24 @@
     await downloadAsZip(done, 'resized-images.zip');
   }
 
+  function removeItem(target) {
+    if (processing) return;
+    if (target.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(target.previewUrl);
+    if (previewItem?.id === target.id) closePreview();
+    items = items.filter((x) => x.id !== target.id);
+  }
+
   function clear() {
     items.forEach((x) => x.previewUrl && URL.revokeObjectURL(x.previewUrl));
     items = [];
     error = '';
-    previewItem = null;
+    closePreview();
   }
+
+  onDestroy(() => {
+    items.forEach((x) => x.previewUrl && URL.revokeObjectURL(x.previewUrl));
+    if (previewBlobUrl?.startsWith('blob:')) URL.revokeObjectURL(previewBlobUrl);
+  });
 
   let previewItem = $state(null);
   let previewBlobUrl = $state(null);
@@ -270,7 +352,7 @@
     <div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap items-end gap-3">
       <div class="flex flex-col gap-0.5">
         <label for="outFormat" class="text-xs text-surface-600-400">{t('compress.outputFormat')}</label>
-        <select id="outFormat" bind:value={targetFormat} class="select w-24">
+        <select id="outFormat" bind:value={targetFormat} class="select w-auto min-w-28">
           <option value="">{t('common.sameAsOriginal')}</option>
           {#each ENCODE_FORMATS as fmt}
             <option value={fmt}>{fmt.toUpperCase()}</option>
@@ -314,17 +396,30 @@
           <input id="exactH" type="number" min="1" bind:value={targetHeight} class="input w-20" />
         </div>
       {:else if scaleMode === 'percent'}
-        <div class="flex flex-col gap-0.5">
-          <label for="scalePercent" class="text-xs text-surface-600-400">{t('resize.scalePercent')}</label>
-          <SliderWithInput
-            id="scalePercent"
-            value={scalePercent}
-            min={1}
-            max={200}
-            step={1}
-            oninput={(v) => (scalePercent = v)}
-            inputWidth="64px"
-          />
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex flex-col gap-0.5">
+            <label for="scalePercent" class="text-xs text-surface-600-400">{t('resize.scalePercent')}</label>
+            <SliderWithInput
+              id="scalePercent"
+              value={scalePercent}
+              min={1}
+              max={200}
+              step={1}
+              oninput={(v) => (scalePercent = v)}
+              inputWidth="64px"
+            />
+          </div>
+          <div class="flex flex-wrap gap-1 items-center pb-0.5">
+            {#each PERCENT_PRESETS as pct (pct)}
+              <button
+                type="button"
+                class="btn btn-sm {scalePercent === pct ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+                onclick={() => (scalePercent = pct)}
+              >
+                {pct}%
+              </button>
+            {/each}
+          </div>
         </div>
       {:else if scaleMode === 'max'}
         <div class="flex flex-col gap-0.5">
@@ -335,20 +430,60 @@
           <label for="maxH" class="text-xs text-surface-600-400">{t('resize.maxHeight')}</label>
           <input id="maxH" type="number" min="1" bind:value={maxHeight} class="input w-20" />
         </div>
+        <div class="flex flex-wrap gap-1 items-center">
+          {#each PIXEL_PRESETS as px (px)}
+            <button type="button" class="btn btn-sm preset-outlined-surface-200-800" onclick={() => applyPixelPreset(px)}>
+              {px}px
+            </button>
+          {/each}
+        </div>
       {:else if scaleMode === 'width'}
         <div class="flex flex-col gap-0.5">
           <label for="targetW" class="text-xs text-surface-600-400">{t('resize.targetWidth')}</label>
           <input id="targetW" type="number" min="1" bind:value={targetWidth} class="input w-20" />
+        </div>
+        <div class="flex flex-wrap gap-1 items-center">
+          {#each PIXEL_PRESETS as px (px)}
+            <button
+              type="button"
+              class="btn btn-sm {targetWidth === px ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+              onclick={() => applyPixelPreset(px)}
+            >
+              {px}px
+            </button>
+          {/each}
         </div>
       {:else if scaleMode === 'height'}
         <div class="flex flex-col gap-0.5">
           <label for="targetH" class="text-xs text-surface-600-400">{t('resize.targetHeight')}</label>
           <input id="targetH" type="number" min="1" bind:value={targetHeight} class="input w-20" />
         </div>
+        <div class="flex flex-wrap gap-1 items-center">
+          {#each PIXEL_PRESETS as px (px)}
+            <button
+              type="button"
+              class="btn btn-sm {targetHeight === px ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+              onclick={() => applyPixelPreset(px)}
+            >
+              {px}px
+            </button>
+          {/each}
+        </div>
       {:else if scaleMode === 'long'}
         <div class="flex flex-col gap-0.5">
           <label for="targetLong" class="text-xs text-surface-600-400">{t('resize.targetLong')}</label>
           <input id="targetLong" type="number" min="1" bind:value={targetLong} class="input w-20" />
+        </div>
+        <div class="flex flex-wrap gap-1 items-center">
+          {#each PIXEL_PRESETS as px (px)}
+            <button
+              type="button"
+              class="btn btn-sm {targetLong === px ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+              onclick={() => applyPixelPreset(px)}
+            >
+              {px}px
+            </button>
+          {/each}
         </div>
       {/if}
       <div class="flex flex-col gap-0.5">
@@ -379,10 +514,11 @@
 
   {#if items.length > 0}
     <BatchResultsTable
-      items={items}
+      items={displayItems}
       onPreview={openPreview}
       onDownload={download}
       onDownloadAll={downloadAll}
+      onRemove={removeItem}
     />
   {/if}
 

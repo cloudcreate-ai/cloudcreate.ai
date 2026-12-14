@@ -10,6 +10,7 @@
   import { downloadBlob } from '$lib/batchHelpers.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let inputText = $state('');
   let outputText = $state('');
@@ -126,4 +127,6 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 </div>

@@ -22,6 +22,7 @@
   } from '$lib/urlToolSync.js';
   import { buildFaviconQuery, parseFaviconQuery } from '$lib/urlParams/faviconQuery.js';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import JSZip from 'jszip';
 
   const DEFAULT_SIZES = [16, 32, 48, 180, 192, 512];
@@ -205,15 +206,6 @@
   <ToolPageHeader titleKey="favicon.title" descKey="favicon.desc" />
 
   <section class="workspace-content-block">
-    <p class="text-sm text-surface-600-400 mb-2">{t('favicon.steps')}</p>
-    <ol class="list-decimal list-inside text-sm text-surface-600-400 space-y-1 mb-4">
-      <li>{t('favicon.step1')}</li>
-      <li>{t('favicon.step2')}</li>
-      <li>{t('favicon.step3')}</li>
-    </ol>
-  </section>
-
-  <section class="workspace-content-block">
     <p class="text-sm font-medium block mb-2 m-0">{t('favicon.sourceImage')}</p>
     <FileDropZone multiple={false} onFilesAdd={handleFiles} idPrefix="favicon" />
     {#if sourcePreviewUrl}
@@ -301,6 +293,8 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={!!previewItem}

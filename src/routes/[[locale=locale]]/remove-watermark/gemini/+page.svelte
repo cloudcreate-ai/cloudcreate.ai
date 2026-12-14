@@ -12,6 +12,7 @@
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let sourceFile = $state(/** @type {File | null} */ (null));
   let sourcePreviewUrl = $state('');
@@ -234,6 +235,8 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={previewOpen}

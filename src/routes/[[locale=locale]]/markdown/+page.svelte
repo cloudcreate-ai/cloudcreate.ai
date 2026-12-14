@@ -9,6 +9,7 @@
   import { markdownToHtml } from '$lib/markdownTools.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let text = $state('');
   let selectedFileName = $state('');
@@ -109,6 +110,8 @@
       </div>
     </div>
   </div>
+
+  <ToolFaqSection />
 </div>
 
 <style>

@@ -18,6 +18,7 @@
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
   import SliderWithInput from '$lib/components/common/SliderWithInput.svelte';
   import ZoomControls from '$lib/components/common/ZoomControls.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import { gifEditorStore } from '$lib/stores/gifEditorStore.js';
   import { encodeGif } from '$lib/gif/utils.js';
   import JSZip from 'jszip';
@@ -121,6 +122,11 @@
     gifEditorStore.reset();
     await gifEditorStore.loadGif(files[0]);
     applyGifOptionsFromUrl();
+  }
+
+  function clearGif() {
+    playing = false;
+    gifEditorStore.reset();
   }
 
   function toggleOption(key) {
@@ -238,6 +244,8 @@
       hintKey={gifState.fileName ? '' : 'gifTool.uploadHint'}
       formatsKey=""
       selectedName={gifState.fileName || ''}
+      onClear={clearGif}
+      showClear={!!gifState.fileName}
     />
   </section>
 
@@ -515,6 +523,8 @@
       {/if}
     </section>
   {/if}
+
+  <ToolFaqSection />
 </div>
 
 <style>
@@ -707,13 +717,6 @@
     height: 100%;
     object-fit: fill;
     display: block;
-  }
-  .control-btn {
-    border: 1px solid var(--ccw-border-soft);
-    border-radius: var(--ccw-radius-pill);
-    padding: 0.25rem 0.8rem;
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--ccw-text-secondary);
   }
   .summary-card {
     display: flex;

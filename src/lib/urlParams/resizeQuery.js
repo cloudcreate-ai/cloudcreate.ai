@@ -59,13 +59,22 @@ export function buildResizeQuery(
 ) {
   const p = new URLSearchParams();
   p.set('mode', scaleMode);
-  p.set('p', String(scalePercent));
-  p.set('maw', String(maxWidth));
-  p.set('mah', String(maxHeight));
-  p.set('tw', String(targetWidth));
-  p.set('th', String(targetHeight));
-  p.set('tl', String(targetLong));
-  p.set('q', String(quality));
+  if (scaleMode === 'percent') {
+    p.set('p', String(Math.max(1, Math.round(Number(scalePercent) || 50))));
+  } else if (scaleMode === 'max') {
+    p.set('maw', String(Math.max(1, Math.round(Number(maxWidth) || 1920))));
+    p.set('mah', String(Math.max(1, Math.round(Number(maxHeight) || 1080))));
+  } else if (scaleMode === 'width') {
+    p.set('tw', String(Math.max(1, Math.round(Number(targetWidth) || 1920))));
+  } else if (scaleMode === 'height') {
+    p.set('th', String(Math.max(1, Math.round(Number(targetHeight) || 1080))));
+  } else if (scaleMode === 'long') {
+    p.set('tl', String(Math.max(1, Math.round(Number(targetLong) || 1920))));
+  } else if (scaleMode === 'exact') {
+    p.set('tw', String(Math.max(1, Math.round(Number(targetWidth) || 1920))));
+    p.set('th', String(Math.max(1, Math.round(Number(targetHeight) || 1080))));
+  }
+  p.set('q', String(Math.min(100, Math.max(1, Math.round(Number(quality) || 75)))));
   if (targetFormat) p.set('f', targetFormat);
   return p;
 }

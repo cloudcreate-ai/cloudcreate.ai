@@ -9,6 +9,7 @@
   import { downloadBlob } from '$lib/batchHelpers.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import { localePath } from '$lib/localePath.js';
   import { formatFileSize } from '$lib/imageProcessor.js';
   import {
@@ -174,4 +175,6 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 </div>

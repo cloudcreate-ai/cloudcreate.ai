@@ -83,7 +83,7 @@
             <label for="detail-scaleMode-{index}">{t('resize.byPercent')}</label>
             <select
               id="detail-scaleMode-{index}"
-              class="select preset-outlined-surface-200-800"
+              class="select preset-outlined-surface-200-800 w-auto min-w-28"
               value={s.params?.scaleMode ?? 'percent'}
               onchange={(e) => { const el = getTarget(e); if (el) updateParams(index, { scaleMode: el.value }); }}
             >
@@ -200,7 +200,7 @@
             <label for="detail-aspectRatio-{index}">{t('crop.aspectRatioLabel')}</label>
             <select
               id="detail-aspectRatio-{index}"
-              class="select preset-outlined-surface-200-800"
+              class="select preset-outlined-surface-200-800 w-auto min-w-28"
               value={String(s.params?.aspectRatio ?? 0)}
               onchange={(e) => { const el = getTarget(e); if (el) updateParams(index, { aspectRatio: Number(el.value) }); }}
             >
@@ -220,7 +220,7 @@
             <label for="detail-targetFormat-{index}">{t('compress.outputFormat')}</label>
             <select
               id="detail-targetFormat-{index}"
-              class="select preset-outlined-surface-200-800"
+              class="select preset-outlined-surface-200-800 w-auto min-w-28"
               value={s.params?.targetFormat ?? ''}
               onchange={(e) => { const el = getTarget(e); if (el) updateParams(index, { targetFormat: el.value }); }}
             >

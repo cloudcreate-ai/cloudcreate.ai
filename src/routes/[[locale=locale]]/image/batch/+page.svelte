@@ -32,6 +32,7 @@
   } from '$lib/urlToolSync.js';
   import { buildBatchQuery, parseBatchQuery } from '$lib/urlParams/batchQuery.js';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import { onMount } from 'svelte';
   import {
     MAX_CUSTOM_PRESETS,
@@ -785,7 +786,7 @@
             <label class="flex flex-col gap-1">
               <span class="text-xs text-surface-600-400">{t('batch.configProfile')}</span>
               <select
-                class="select preset-outlined-surface-200-800 text-sm min-w-56"
+                class="select preset-outlined-surface-200-800 text-sm w-auto min-w-56"
                 bind:value={selectedProfileKey}
                 onchange={() => switchProfileKey(selectedProfileKey)}
               >
@@ -1175,6 +1176,8 @@
       </div>
     </div>
   {/if}
+
+  <ToolFaqSection />
 
   <SliderComparePreview
     open={!!previewResult}

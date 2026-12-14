@@ -9,13 +9,16 @@
   let {
     items = [],
     totalStats: totalStatsProp,
+    previewTransform = '',
     onPreview = () => {},
     onDownload = () => {},
     onDownloadAll = () => {},
-    downloadAllLabel = t('common.downloadAll'),
+    onRemove = null,
+    downloadAllLabel = '',
   } = $props();
 
   const totalStats = $derived(totalStatsProp ?? computeTotalStats(items));
+  const resolvedDownloadAllLabel = $derived(downloadAllLabel || t('common.downloadAll'));
 </script>
 
 <section class="card preset-outlined-surface-200-800 overflow-hidden">
@@ -32,7 +35,7 @@
       {/if}
     </div>
     <button onclick={onDownloadAll} class="btn preset-outlined-surface-200-800 btn-sm">
-      {downloadAllLabel}
+      {resolvedDownloadAllLabel}
     </button>
   </div>
   <div class="overflow-x-auto">
@@ -49,19 +52,27 @@
         </tr>
       </thead>
       <tbody>
-        {#each items as item, i}
+        {#each items as item, i (item.id ?? i)}
           <tr class="border-b border-surface-200-800 last:border-b-0 hover:bg-surface-100-900/50">
             <td class="p-3">{i + 1}</td>
             <td class="p-3">
-              <img src={item.previewUrl} alt="" class="w-12 h-12 object-cover rounded block" />
+              <img
+                src={item.previewUrl}
+                alt=""
+                class="w-12 h-12 object-cover rounded block transition-transform duration-150"
+                style={previewTransform ? `transform: ${previewTransform};` : undefined}
+              />
             </td>
             <td class="p-3 truncate min-w-[220px]" title={item.name}>{item.name}</td>
             <td class="p-3">{item.format}</td>
             <td class="p-3">{formatFileSize(item.size)}</td>
-            <td class="p-3">
+            <td class="p-3 whitespace-nowrap">
               {#if item.width != null && item.height != null}
                 {#if item.newWidth != null && item.newHeight != null}
                   {item.width}×{item.height} → {item.newWidth}×{item.newHeight}
+                {:else if item.estimatedWidth != null && item.estimatedHeight != null}
+                  <span>{item.width}×{item.height}</span>
+                  <span class="text-primary-400"> → ~{item.estimatedWidth}×{item.estimatedHeight}</span>
                 {:else}
                   {item.width}×{item.height}
                 {/if}
@@ -90,7 +101,7 @@
                   <div class={item.ratio > 0 ? 'text-success-500' : item.ratio < 0 ? 'text-warning-500' : 'text-surface-600-400'}>
                     {item.ratio > 0 ? item.ratio.toFixed(1) + '% ' + t('common.smaller') : item.ratio < 0 ? Math.abs(item.ratio).toFixed(1) + '% ' + t('common.larger') : t('common.sameSize')}
                   </div>
-                  <div class="flex gap-1 mt-1">
+                  <div class="flex justify-end gap-1 mt-1">
                     <button
                       onclick={() => onPreview(item)}
                       class="btn preset-outlined-surface-200-800 btn-sm"
@@ -103,10 +114,32 @@
                     >
                       {t('common.download')}
                     </button>
+                    {#if onRemove}
+                      <button
+                        type="button"
+                        onclick={() => onRemove(item)}
+                        class="btn preset-outlined-surface-200-800 btn-sm"
+                        aria-label="Remove"
+                      >
+                        ×
+                      </button>
+                    {/if}
                   </div>
                 </div>
               {:else}
-                <span class="text-surface-600-400">—</span>
+                <div class="flex items-center justify-end gap-2">
+                  <span class="text-surface-600-400">—</span>
+                  {#if onRemove}
+                    <button
+                      type="button"
+                      onclick={() => onRemove(item)}
+                      class="btn preset-outlined-surface-200-800 btn-sm"
+                      aria-label="Remove"
+                    >
+                      ×
+                    </button>
+                  {/if}
+                </div>
               {/if}
             </td>
           </tr>

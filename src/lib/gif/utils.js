@@ -1,5 +1,7 @@
 import { browser } from '$app/environment';
-import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+import gifencPkg from 'gifenc';
+
+const { GIFEncoder, quantize, applyPalette } = gifencPkg;
 
 let gifuctPromise;
 async function loadGifuct() {

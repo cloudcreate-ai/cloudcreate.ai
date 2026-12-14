@@ -54,8 +54,13 @@ export function buildSeoHeadData(pathname, localeParam) {
   const pathSuffix = logicalPath === '/' ? '' : logicalPath;
   const urlEn = `${siteOrigin}/en${pathSuffix}`;
   const urlZh = `${siteOrigin}/zh${pathSuffix}`;
-  // 根路径 / 与 /en 内容一致，canonical 统一指向 /en 避免重复内容分散权重
-  const canonicalUrl = cleanPath === '/' ? urlEn : `${siteOrigin}${cleanPath}`;
+  // 无语言前缀路径（/、/image/rotate、/image/crop 等）与 /en/... 内容一致，canonical 统一指向 /en 避免权重分裂
+  const hasLocalePrefix =
+    cleanPath === '/en' ||
+    cleanPath.startsWith('/en/') ||
+    cleanPath === '/zh' ||
+    cleanPath.startsWith('/zh/');
+  const canonicalUrl = hasLocalePrefix ? `${siteOrigin}${cleanPath}` : urlEn;
   const ogLocale = lang === 'zh' ? 'zh_CN' : 'en_US';
   const siteBrand = tLang(lang, 'seo.siteBrand');
   const ogImage = `${siteOrigin}/cloudcreate-rounded-bg.png`;

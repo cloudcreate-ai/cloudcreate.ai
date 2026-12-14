@@ -15,6 +15,7 @@
   import BatchResultsTable from '$lib/components/BatchResultsTable.svelte';
   import SliderComparePreview from '$lib/components/SliderComparePreview.svelte';
   import SliderWithInput from '$lib/components/common/SliderWithInput.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
   import { page } from '$app/stores';
   import { get } from 'svelte/store';
   import { browser } from '$app/environment';
@@ -267,7 +268,7 @@
     <div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap items-end gap-4">
       <div class="flex flex-col gap-0.5">
         <label for="outFormat" class="text-xs text-surface-600-400">{t('compress.outputFormat')}</label>
-        <select id="outFormat" bind:value={targetFormat} class="select w-24">
+        <select id="outFormat" bind:value={targetFormat} class="select w-auto min-w-28">
           <option value="">{t('common.sameAsOriginal')}</option>
           {#each ENCODE_FORMATS as fmt}
             <option value={fmt}>{fmt.toUpperCase()}</option>
@@ -289,7 +290,7 @@
       <div class="flex flex-col gap-0.5">
         <label for="aspect" class="text-xs text-surface-600-400">{t('crop.aspectRatio')}</label>
         <div class="flex items-center gap-2">
-          <select id="aspect" bind:value={aspectRatio} class="select preset-outlined-surface-200-800 w-24">
+          <select id="aspect" bind:value={aspectRatio} class="select preset-outlined-surface-200-800 w-auto min-w-24">
             {#each ASPECT_OPTIONS as opt}
               <option value={opt.value}>{opt.labelKey ? t(opt.labelKey) : opt.label}</option>
             {/each}
@@ -343,6 +344,8 @@
       onDownloadAll={downloadAll}
     />
   {/if}
+
+  <ToolFaqSection />
 
   {#if cropRequest}
     <CropModal request={cropRequest} />

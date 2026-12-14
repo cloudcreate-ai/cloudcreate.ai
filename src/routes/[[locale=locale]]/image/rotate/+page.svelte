@@ -2,13 +2,13 @@
   /**
    * 图片旋转与镜像
    */
+  import { onDestroy } from 'svelte';
   import { t } from '$lib/i18n.js';
   import { ENCODE_FORMATS } from '$lib/imageProcessor.js';
   import {
     buildFileItem,
     downloadBlob,
     downloadAsZip,
-    computeTotalStats,
     filterImageFiles,
   } from '$lib/batchHelpers.js';
   import { loadToolConfig, saveToolConfig } from '$lib/toolConfig.js';
@@ -33,32 +33,57 @@
   import { buildRotateQuery, parseRotateQuery } from '$lib/urlParams/rotateQuery.js';
 
   const ROTATE_OPTIONS = [
-    { value: 0, labelKey: 'rotate.0deg' },
-    { value: 90, labelKey: 'rotate.90right' },
-    { value: 180, labelKey: 'rotate.180deg' },
-    { value: 270, labelKey: 'rotate.90left' },
+    { value: 270, icon: '⟲', labelKey: 'rotate.90left' },
+    { value: 90, icon: '⟳', labelKey: 'rotate.90right' },
+    { value: 180, icon: '↻', labelKey: 'rotate.180deg' },
+    { value: 0, icon: '', labelKey: 'rotate.0deg' },
   ];
 
-  const defaults = { rotate: 0, flipH: false, flipV: false, targetFormat: '', quality: 75 };
+  // 默认选中顺时针 90°，避免用户进入旋转页未改动时白执行一次 0° 重编码
+  const defaults = { rotate: 90, flipH: false, flipV: false, targetFormat: '', quality: 85 };
   const saved = loadToolConfig('rotate', defaults);
   const validFormat = saved.targetFormat === '' || ENCODE_FORMATS.includes(saved.targetFormat) ? saved.targetFormat : '';
 
   let items = $state([]);
-  let rotate = $state(ROTATE_OPTIONS.some((o) => o.value === saved.rotate) ? saved.rotate : 0);
+  let rotate = $state(ROTATE_OPTIONS.some((o) => o.value === saved.rotate) ? saved.rotate : 90);
   let flipH = $state(!!saved.flipH);
   let flipV = $state(!!saved.flipV);
   let targetFormat = $state(validFormat);
-  let quality = $state(Math.min(100, Math.max(1, saved.quality ?? 75)));
+  let quality = $state(Math.min(100, Math.max(1, saved.quality ?? 85)));
   let processing = $state(false);
   let error = $state('');
   let idCounter = 0;
+  let lastSyncedSearch = '';
+
+  const previewTransform = $derived.by(() => {
+    const parts = [];
+    if (rotate) parts.push(`rotate(${rotate}deg)`);
+    if (flipH) parts.push('scaleX(-1)');
+    if (flipV) parts.push('scaleY(-1)');
+    return parts.join(' ');
+  });
+
+  const displayItems = $derived(
+    items.map((x) => {
+      if (x.width == null || x.height == null || x.newWidth != null) return x;
+      const swap = rotate === 90 || rotate === 270;
+      return {
+        ...x,
+        estimatedWidth: swap ? x.height : x.width,
+        estimatedHeight: swap ? x.width : x.height,
+      };
+    }),
+  );
 
   $effect(() => saveToolConfig('rotate', { rotate, flipH, flipV, targetFormat, quality }));
 
   $effect(() => {
     if (!browser) return;
-    if (!hasUrlSearchParams($page.url.search)) return;
-    const sp = searchStringToParams($page.url.search);
+    const raw = $page.url.search;
+    if (!hasUrlSearchParams(raw)) return;
+    const norm = raw.startsWith('?') ? raw.slice(1) : raw;
+    if (norm === lastSyncedSearch) return;
+    const sp = searchStringToParams(raw);
     if ([...sp.keys()].length === 0) return;
     const p = parseRotateQuery(sp);
     if (p.rotate != null) rotate = p.rotate;
@@ -77,6 +102,7 @@
     void quality;
     const next = buildRotateQuery(rotate, flipH, flipV, targetFormat, quality).toString();
     const h = setTimeout(() => {
+      lastSyncedSearch = next;
       replaceUrlSearchIfChanged(page, goto, next);
     }, URL_SYNC_DEBOUNCE_MS);
     return () => clearTimeout(h);
@@ -109,6 +135,13 @@
     }
   }
 
+  function removeItem(target) {
+    if (processing) return;
+    if (target.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(target.previewUrl);
+    if (previewItem?.id === target.id) closePreview();
+    items = items.filter((x) => x.id !== target.id);
+  }
+
   async function processFiles() {
     if (items.length === 0) {
       error = t('common.errAddOne');
@@ -117,29 +150,35 @@
     error = '';
     processing = true;
     const opts = { rotate, flipH, flipV, targetFormat: targetFormat || undefined, quality };
-    items = items.map((x) => ({ ...x, status: 'processing' }));
+
     try {
-      const results = await Promise.all(items.map((x) => transformImage(x.file, opts)));
-      items = items.map((x, i) => {
-        const r = results[i];
+      // 串行逐张处理，避免多张大图并发解码/编码导致内存峰值过高
+      for (let i = 0; i < items.length; i += 1) {
+        const current = items[i];
+        items = items.map((x, idx) => (idx === i ? { ...x, status: 'processing', error: undefined } : x));
+        const r = await transformImage(current.file, opts);
         const status = r?.error ? 'error' : r?.blob ? 'done' : 'pending';
         const newSize = r?.blob?.size;
-        const ratio = x.size > 0 && newSize != null ? (1 - newSize / x.size) * 100 : null;
-        return {
-          ...x,
-          status,
-          error: r?.error,
-          blob: r?.blob,
-          outputName: r?.outputName,
-          newSize,
-          newWidth: r?.width,
-          newHeight: r?.height,
-          ratio,
-        };
-      });
+        const ratio = current.size > 0 && newSize != null ? (1 - newSize / current.size) * 100 : null;
+        items = items.map((x, idx) =>
+          idx === i
+            ? {
+                ...x,
+                status,
+                error: r?.error,
+                blob: r?.blob,
+                outputName: r?.outputName,
+                newSize,
+                newWidth: r?.width,
+                newHeight: r?.height,
+                ratio,
+              }
+            : x,
+        );
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
     } catch (e) {
-      error = e.message || 'Run failed';
-      items = items.map((x) => ({ ...x, status: 'pending' }));
+      error = e?.message || 'Run failed';
     } finally {
       processing = false;
     }
@@ -159,7 +198,7 @@
     items.forEach((x) => x.previewUrl && URL.revokeObjectURL(x.previewUrl));
     items = [];
     error = '';
-    previewItem = null;
+    closePreview();
   }
 
   let previewItem = $state(null);
@@ -178,24 +217,10 @@
     previewBlobUrl = null;
   }
 
-  const mergedItems = $derived(
-    items.map((f, i) => {
-      const r = items[i];
-      const status = r?.error ? 'error' : r?.blob ? 'done' : processing ? 'processing' : 'pending';
-      return {
-        ...f,
-        status,
-        error: r?.error,
-        blob: r?.blob,
-        outputName: r?.outputName,
-        newSize: r?.newSize,
-        newWidth: r?.newWidth,
-        newHeight: r?.newHeight,
-        ratio: r?.ratio,
-      };
-    })
-  );
-  const totalStats = $derived(computeTotalStats(mergedItems));
+  onDestroy(() => {
+    items.forEach((x) => x.previewUrl && URL.revokeObjectURL(x.previewUrl));
+    if (previewBlobUrl?.startsWith('blob:')) URL.revokeObjectURL(previewBlobUrl);
+  });
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') closePreview(); }} />
@@ -211,36 +236,57 @@
   </section>
 
   <details open class="card preset-outlined-surface-200-800 p-4 workspace-content-block">
-    <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between">
+    <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-2">
       <span class="font-medium">{t('common.options')}</span>
       <span class="text-surface-600-400 text-sm">
         {t(ROTATE_OPTIONS.find((o) => o.value === rotate)?.labelKey ?? 'rotate.0deg')}
-        {flipH ? ', H' : ''}{flipV ? ', V' : ''}
-        , {targetFormat ? targetFormat.toUpperCase() : t('common.sameAsOriginal')}
+        {flipH ? ` · ${t('rotate.flipH')}` : ''}{flipV ? ` · ${t('rotate.flipV')}` : ''}
+        · {targetFormat ? targetFormat.toUpperCase() : t('common.sameAsOriginal')}
       </span>
     </summary>
     <div class="mt-3 pt-3 border-t border-surface-200-800 flex flex-wrap items-end gap-4">
-      <div class="flex flex-col gap-0.5">
-        <label for="rotate-sel" class="text-xs text-surface-600-400">{t('rotate.rotation')}</label>
-        <select id="rotate-sel" bind:value={rotate} class="select w-28">
-          {#each ROTATE_OPTIONS as opt}
-            <option value={opt.value}>{t(opt.labelKey)}</option>
+      <div class="flex flex-col gap-1">
+        <span class="text-xs text-surface-600-400">{t('rotate.rotation')}</span>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label={t('rotate.rotation')}>
+          {#each ROTATE_OPTIONS as opt (opt.value)}
+            <button
+              type="button"
+              class="btn btn-sm {rotate === opt.value ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+              onclick={() => (rotate = opt.value)}
+              aria-pressed={rotate === opt.value}
+            >
+              {#if opt.icon}<span>{opt.icon}</span>{/if}
+              <span>{t(opt.labelKey)}</span>
+            </button>
           {/each}
-        </select>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2 items-center">
-        <label class="flex items-center gap-2 cursor-pointer text-sm">
-          <input type="checkbox" bind:checked={flipH} class="checkbox" />
-          <span>{t('rotate.flipH')}</span>
-        </label>
-        <label class="flex items-center gap-2 cursor-pointer text-sm">
-          <input type="checkbox" bind:checked={flipV} class="checkbox" />
-          <span>{t('rotate.flipV')}</span>
-        </label>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-xs text-surface-600-400">{t('rotate.flipH')} / {t('rotate.flipV')}</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            class="btn btn-sm {flipH ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+            onclick={() => (flipH = !flipH)}
+            aria-pressed={flipH}
+          >
+            ⇄ {t('rotate.flipH')}
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm {flipV ? 'preset-filled-primary-500' : 'preset-outlined-surface-200-800'}"
+            onclick={() => (flipV = !flipV)}
+            aria-pressed={flipV}
+          >
+            ⇅ {t('rotate.flipV')}
+          </button>
+        </div>
       </div>
+
       <div class="flex flex-col gap-0.5">
         <label for="format" class="text-xs text-surface-600-400">{t('compress.outputFormat')}</label>
-        <select id="format" bind:value={targetFormat} class="select w-24">
+        <select id="format" bind:value={targetFormat} class="select w-auto min-w-28">
           <option value="">{t('common.sameAsOriginal')}</option>
           {#each ENCODE_FORMATS as fmt}
             <option value={fmt}>{fmt.toUpperCase()}</option>
@@ -275,10 +321,12 @@
 
   {#if items.length > 0}
     <BatchResultsTable
-      items={mergedItems}
+      items={displayItems}
+      previewTransform={previewTransform}
       onPreview={openPreview}
       onDownload={download}
       onDownloadAll={downloadAll}
+      onRemove={removeItem}
     />
   {/if}
 

@@ -10,6 +10,7 @@
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let pdfReady = $state(false);
   let processing = $state(false);
@@ -330,6 +331,8 @@
   {#if error}
     <p class="text-sm text-error-500 mb-4">{error}</p>
   {/if}
+
+  <ToolFaqSection />
 </div>
 
 <style>

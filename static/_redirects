@@ -1,0 +1,21 @@
+# 旧无语言前缀路径 301 重定向到规范 /en/* 路径，合并 SEO 权重（仅覆盖工具路由，不影响静态资源）
+/tools /en/tools 301
+/creative /en/creative 301
+/creative/* /en/creative/:splat 301
+/image/* /en/image/:splat 301
+/pdf /en/pdf 301
+/pdf/* /en/pdf/:splat 301
+/archive /en/archive 301
+/archive/* /en/archive/:splat 301
+/css /en/css 301
+/css/* /en/css/:splat 301
+/table /en/table 301
+/markdown /en/markdown 301
+/remove-watermark/* /en/remove-watermark/:splat 301
+/workflow /en/workflow 301
+/workflow/* /en/workflow/:splat 301
+/intro/* /en/intro/:splat 301
+/ai-spec /en/ai-spec 301
+/ai-spec/* /en/ai-spec/:splat 301
+/privacy /en/privacy 301
+/terms /en/terms 301

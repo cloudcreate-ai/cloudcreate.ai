@@ -16,6 +16,7 @@
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
   import ZoomControls from '$lib/components/common/ZoomControls.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   let images = $state([]);
   let selectedIndex = $state(0);
@@ -207,6 +208,8 @@
       <p class="placeholder">{t('imagePreview.emptyPlaceholder')}</p>
     {/if}
   </section>
+
+  <ToolFaqSection />
 </div>
 
 <style>

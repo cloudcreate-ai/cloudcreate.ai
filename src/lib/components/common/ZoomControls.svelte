@@ -121,36 +121,27 @@
     align-items: center;
     gap: 0.35rem;
   }
-  .control-btn {
-    border: 1px solid var(--ccw-border-soft);
-    border-radius: var(--ccw-radius-pill);
-    padding: 0.25rem 0.6rem;
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--ccw-text-secondary);
-    font-size: 1rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .control-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.06);
-  }
-  .control-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
   .zoom-slider {
     flex: 1;
     min-width: 60px;
   }
   .zoom-input {
     width: 64px;
-    padding: 0.2rem 0.35rem;
-    border: 1px solid var(--ccw-border-soft);
-    border-radius: var(--ccw-radius-card);
-    background: rgba(255, 255, 255, 0.05);
+    min-height: 26px;
+    padding: 2px 6px;
+    border: 1px solid var(--ccw-border-contrast);
+    border-radius: var(--ccw-radius-button);
+    background: var(--ccw-bg-base);
     color: var(--ccw-text-primary);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
     text-align: center;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .zoom-input:focus {
+    border-color: var(--ccw-accent);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--ccw-focus-ring);
   }
   .zoom-label {
     font-size: 0.85rem;

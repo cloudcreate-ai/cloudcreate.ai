@@ -15,6 +15,7 @@
   import { parseTableFile, tableToBlob, FORMATS } from '$lib/tableTools.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   /** 侧栏 #table-preview / #table-convert 与页面锚点同步滚动 */
   $effect(() => {
@@ -365,6 +366,8 @@
       </div>
     </section>
   {/if}
+
+  <ToolFaqSection />
 </div>
 
 <style>

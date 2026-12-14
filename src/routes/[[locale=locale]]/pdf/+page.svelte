@@ -19,6 +19,7 @@
   import ProgressBar from '$lib/components/common/ProgressBar.svelte';
   import ZoomControls from '$lib/components/common/ZoomControls.svelte';
   import PdfThumbnailSidebar from '$lib/components/pdf/PdfThumbnailSidebar.svelte';
+  import ToolFaqSection from '$lib/components/ToolFaqSection.svelte';
 
   const MIN_SCALE = 0.25;
   const MAX_SCALE = 4;
@@ -572,9 +573,11 @@
     </div>
 
     {#if error}
-      <p class="error-text text-xs">{error}</p>
+      <p class="m-0 text-xs text-error-500">{error}</p>
     {/if}
   </section>
+
+  <ToolFaqSection />
 </div>
 
 <style>
@@ -686,30 +689,6 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     background: #fff;
   }
-  .control-btn {
-    border: 1px solid var(--ccw-border-soft);
-    border-radius: var(--ccw-radius-pill);
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--ccw-text-secondary);
-    font-size: 0.75rem;
-    padding: 0.2rem 0.75rem;
-    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-    cursor: pointer;
-  }
-  .control-btn:hover:not(:disabled) {
-    border-color: var(--ccw-border-contrast);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--ccw-text-primary);
-  }
-  .control-btn.is-active {
-    border-color: color-mix(in srgb, var(--ccw-accent) 78%, white);
-    background: rgba(10, 132, 255, 0.14);
-    color: #fff;
-  }
-  .control-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
   .loading-mask {
     position: absolute;
     inset: 0;
@@ -723,10 +702,6 @@
   .placeholder {
     margin: auto;
     color: var(--ccw-text-muted);
-  }
-  .error-text {
-    margin: 0;
-    color: #ff8a8a;
   }
   .progress-wrapper {
     margin-bottom: 0.25rem;
