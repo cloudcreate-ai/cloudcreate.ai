@@ -76,7 +76,7 @@ function readUint32(bytes, offset) {
  * @param {Uint8Array|ArrayBuffer} buffer
  * @returns {Uint8Array}
  */
-function tagPngAsSrgb(buffer) {
+export function tagPngAsSrgb(buffer) {
   const src = toBytes(buffer);
   if (src.length < 8 || !PNG_SIGNATURE.every((b, i) => src[i] === b)) {
     throw new Error('PNG 编码结果无效');
@@ -145,7 +145,7 @@ function quantizeChannels(imageData, rgbBits, alphaBits) {
  * @param {ImageData} imageData
  * @returns {Promise<Uint8Array>}
  */
-async function encodePlayPng(imageData) {
+export async function encodePlayPng(imageData) {
   /** @type {Array<() => ImageData>} */
   const attemptFactories = [
     () => imageData,
@@ -210,7 +210,7 @@ function scaleImageData(imageData, newSize) {
  * 用浏览器解码并转到 sRGB。失败时退回字节解码，像素按 sRGB 使用。
  * @param {File} file
  */
-async function decodeToSrgbImageData(file) {
+export async function decodeToSrgbImageData(file) {
   try {
     const bitmap = await createImageBitmap(file, {
       colorSpace: 'srgb',

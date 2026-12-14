@@ -17,8 +17,10 @@ export const TOOL_GROUPS = [
       { id: 'batch', titleKey: 'home.batchTitle', href: '/image/batch', icon: '📋' },
       { id: 'rotate', titleKey: 'home.rotateTitle', href: '/image/rotate', icon: '🔄' },
       { id: 'favicon', titleKey: 'home.faviconTitle', href: '/image/favicon', icon: '🖼️' },
+      { id: 'appIcon', titleKey: 'home.appIconTitle', href: '/image/app-icon', icon: '🚀' },
       { id: 'playstore', titleKey: 'home.playstoreTitle', href: '/image/playstore', icon: '📱' },
       { id: 'appstore', titleKey: 'home.appstoreTitle', href: '/image/appstore', icon: '🍎' },
+      { id: 'storeGraphics', titleKey: 'home.storeGraphicsTitle', href: '/image/store-graphics', icon: '🎨' },
     ],
   },
   {

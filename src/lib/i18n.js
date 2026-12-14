@@ -66,15 +66,21 @@ const translations = {
       imageRotateTitle: 'Rotate & Flip Image Online — Free 90°/180° Batch Rotator',
       imageRotateDesc:
         'Rotate JPG, PNG, WebP, or AVIF images 90°, 180°, or 270° and flip horizontally or vertically in one click. Free batch image rotator with local processing and no upload.',
+      imageAppIconTitle: 'App Icon Generator (iOS & Android, Xcode + Adaptive ZIP) — Free',
+      imageAppIconDesc:
+        'Generate iOS Xcode AppIcon.appiconset (1024×1024 no alpha), Google Play 512×512 PNG, Android mipmap & Adaptive icons, and Web/PWA icons from one image in your browser.',
       imagePlaystoreTitle: 'Google Play Store Icon Generator (512×512 PNG, <1024KB) — Free',
       imagePlaystoreDesc:
-        'Generate a Google Play Console–compliant 512×512 sRGB PNG app icon under 1024KB with automatic center square crop. Free, instant, and runs locally in your browser.',
+        'Generate a Google Play Console–compliant 512×512 sRGB PNG icon (<1024KB) with background color, safe padding, mask preview, and Android mipmap/Adaptive ZIP export locally.',
       imageCompressTitle: 'Compress Images Online Free (JPG, PNG, WebP, AVIF) — No Upload',
       imageCompressDesc:
         'Reduce image file size online with quality control, format conversion, and before/after slider preview. Batch compress locally in your browser with zero server uploads.',
-      imageAppstoreTitle: 'App Store Icon Generator (1024×1024 PNG, No Alpha) — Free',
+      imageAppstoreTitle: 'App Store Icon Generator (1024×1024 PNG, No Alpha + Xcode ZIP) — Free',
       imageAppstoreDesc:
-        'Export an Apple App Store–ready 1024×1024 PNG icon with square center crop and no transparency directly in your browser. Free and private.',
+        'Export an Apple App Store–ready 1024×1024 opaque PNG icon (remove alpha channel with custom background & safe padding) or full Xcode AppIcon.appiconset ZIP in your browser.',
+      imageStoreGraphicsTitle: 'Google Play Feature Graphic (1024×500) & App Store Screenshot Resizer — Free',
+      imageStoreGraphicsDesc:
+        'Create 1024×500 Google Play Feature Graphics, App Store iPhone 6.9"/6.7"/6.5" & iPad screenshots, and Chrome Web Store promo tiles with blur-backdrop fit locally.',
       imageFaviconTitle: 'Free Favicon Generator (PNG & ICO Multi-Size) — No Upload',
       imageFaviconDesc:
         'Create multi-size PNG favicons (16×16 to 512×512) and favicon.ico from one image in your browser. Free, instant ZIP download, no upload.',
@@ -251,8 +257,10 @@ const translations = {
         imageCrop: 'Image crop: pick aspect ratio or region, then export.',
         imageRotate: 'Image rotate/flip: fix orientation and mirroring, then export.',
         imageFavicon: 'Favicon: multi-size icons from one image for websites.',
+        imageAppIcon: 'All-in-one App Icon Generator for iOS Xcode, Google Play, Android mipmap/Adaptive, and Web/PWA.',
         imagePlaystore: 'Google Play icon generator for store-ready export.',
         imageAppstore: 'App Store icon generator for marketing icon export.',
+        imageStoreGraphics: 'Store Feature Graphic (1024×500) and App Store / Google Play screenshot resizer.',
         imagePreview: 'Image preview: inspect files locally (metadata, zoom), no upload.',
         imageBatch: 'Image batch: run a spec table against your images locally.',
         imageGif: 'GIF: reduce size and tune playback in the browser.',
@@ -327,10 +335,14 @@ const translations = {
         'Page: “Image rotate/flip” ({{currentUrl}}). Purpose: fix orientation and mirror, then export. Ask what they need; do not process images in chat. State: {{transformSummary}}, output {{outputFormat}}, files {{fileCount}}. Link: `r`/`rotate`, `fh`/`flipH`, `fv`/`flipV`, `q`/`quality`, `f`/`format`. Reply in the user’s language.',
       imageFavicon:
         'Page: “Favicon generator” ({{currentUrl}}). Purpose: from one image, export multiple icon sizes. Explain typical web use, ask what they need. Options snapshot: {{optionsSummary}}, files {{fileCount}}. Link: `sizes` = comma pixel list; `ico` 0|1. Reply in the user’s language.',
+      imageAppIcon:
+        'Page: “App Icon Generator” ({{currentUrl}}). Export Xcode AppIcon.appiconset, Google Play 512×512, Android mipmap/Adaptive, and Web/PWA icons. Settings: {{optionsSummary}}. Files: {{fileCount}}. Reply in the user’s language.',
       imagePlaystore:
         'Page: “Play Store 512×512 icon” ({{currentUrl}}). Purpose: one compliant icon export. Remind the store rule (512×512 PNG, sRGB, at most 1024 KB). Options {{optionsSummary}}, files {{fileCount}}. This page has no option sync in the URL—share path only. Do not “output” a fake icon in chat. Reply in the user’s language.',
       imageAppstore:
         'Page: “App Store 1024×1024 icon” ({{currentUrl}}). Purpose: one compliant marketing icon. Remind 1024, square, no transparency as applicable. {{optionsSummary}}, files {{fileCount}}. No URL options—path only. No fake image output in chat. Reply in the user’s language.',
+      imageStoreGraphics:
+        'Page: “Store Feature Graphic & Screenshots” ({{currentUrl}}). Resize to official Play Store 1024×500, App Store iPhone/iPad, and Chrome Store dimensions. Settings: {{optionsSummary}}. Files: {{fileCount}}. Reply in the user’s language.',
       imagePreview:
         'Page: “Image preview” ({{currentUrl}}). Purpose: local inspect, metadata, zoom—no server processing. Files loaded: {{fileCount}}. Help them read what the UI shows; do not claim you analyzed their files. Link: `z`/`zoom` (up to 16), `i`/`sel` index. Reply in the user’s language.',
       imageBatch:
@@ -409,12 +421,18 @@ const translations = {
       faviconTitle: 'Favicon Generator',
       faviconDesc:
         'Turn artwork into multi-size favicons for sites and side projects—center crop to square, export PNG.',
+      appIconTitle: 'App Icon Generator (iOS & Android)',
+      appIconDesc:
+        'One upload to export Xcode AppIcon.appiconset, Google Play 512×512, Android mipmap/Adaptive, and Web/PWA icons.',
       playstoreTitle: 'Google Play Icon Generator',
       playstoreDesc:
-        'Export a Google Play–ready 512×512 PNG from any image—no desktop toolchain required.',
+        'Export a Google Play–ready 512×512 sRGB PNG + Android mipmap/Adaptive ZIP with custom background and padding.',
       appstoreTitle: 'App Store Icon Generator',
       appstoreDesc:
-        'Generate App Store–compliant 1024×1024 icons (square crop, no transparency) straight in the browser.',
+        'Generate App Store–compliant 1024×1024 opaque PNG (no alpha) + Xcode AppIcon.appiconset ZIP straight in the browser.',
+      storeGraphicsTitle: 'Store Feature Graphic & Screenshots',
+      storeGraphicsDesc:
+        'Export Google Play 1024×500 Feature Graphics, App Store iPhone/iPad screenshots, and Chrome Store promo tiles.',
       cssMinifyTitle: 'CSS Minify',
       cssMinifyDesc:
         'Ship lighter stylesheets—paste or upload CSS, basic or aggressive minify, with instant preview.',
@@ -671,6 +689,14 @@ const translations = {
       results: 'Results',
       errTooLarge: 'This image is still larger than 1024 KB after compression, so it cannot be saved as a Play icon. Try a simpler image.',
       errGenerate: 'Could not generate the icon.',
+    },
+    appIcon: {
+      title: 'App Icon Generator (iOS & Android)',
+      desc: 'Generate Xcode AppIcon.appiconset, Google Play 512×512, Android mipmap/Adaptive icons, and Web/PWA icons locally from one image.',
+    },
+    storeGraphics: {
+      title: 'Store Feature Graphic & Screenshot Resizer',
+      desc: 'Resize artwork for Google Play 1024×500 Feature Graphics, App Store iPhone/iPad displays, and Chrome Web Store tiles—locally in your browser.',
     },
     appstore: {
       title: 'App Store Icon Generator',
@@ -1078,15 +1104,21 @@ const translations = {
       imageRotateTitle: '免费在线图片旋转与镜像翻转（90°/180° 批量处理）',
       imageRotateDesc:
         '一键将 JPG、PNG、WebP、AVIF 图片旋转 90°/180°/270° 或水平/垂直镜像翻转，支持批量导出，本地处理无需上传。',
+      imageAppIconTitle: '全平台 App 图标生成器（iOS Xcode + Google Play + Android 自适应图标）',
+      imageAppIconDesc:
+        '一次上传图片，纯浏览器一键打包 Xcode AppIcon.appiconset（1024×1024 无透明）、Google Play 512×512、Android mipmap/Adaptive 与 Web/PWA 全套图标。',
       imagePlaystoreTitle: 'Google Play 应用图标生成器（512×512 sRGB PNG ≤1024KB）',
       imagePlaystoreDesc:
-        '一键生成符合 Google Play Console 审核规范的 512×512 sRGB PNG 图标（自动居中裁方且体积小于 1024KB），免费本地导出。',
+        '一键生成符合 Google Play Console 规范的 512×512 sRGB PNG 图标（支持自定义底色、安全留白与 Android mipmap/Adaptive 打包），免费本地导出。',
       imageCompressTitle: '免费在线图片压缩（JPG/PNG/WebP/AVIF，不上传服务器）',
       imageCompressDesc:
         '在浏览器本地批量压缩图片并支持格式转换与前后滑动对比，自由调节质量参数，文件不上传。',
-      imageAppstoreTitle: 'App Store 图标生成器（1024×1024 无透明 PNG）',
+      imageAppstoreTitle: 'App Store 图标生成器（1024×1024 去透明 PNG + Xcode 打包）',
       imageAppstoreDesc:
-        '在浏览器一键导出符合 Apple App Store 规范的 1024×1024 方形无透明通道 PNG 图标，免费本地处理。',
+        '在浏览器一键导出符合 Apple App Store 规范的 1024×1024 无透明通道 PNG（支持背景色与安全留白）及完整 Xcode AppIcon.appiconset 压缩包。',
+      imageStoreGraphicsTitle: '应用商店置顶大图（1024×500）与 App Store 截图尺寸工具',
+      imageStoreGraphicsDesc:
+        '在线制作 Google Play 1024×500 Feature Graphic 置顶图、App Store iPhone/iPad 宣传截图与 Chrome 商店宣传图，支持模糊铺底防变形与批量导出。',
       imageFaviconTitle: '免费在线 Favicon 图标生成器（多尺寸 PNG 与 ICO）',
       imageFaviconDesc:
         '一张图片一键生成 16×16 到 512×512 多尺寸 PNG 与 favicon.ico 并打包下载，本地处理无需上传。',
@@ -1258,8 +1290,10 @@ const translations = {
         imageCrop: '「图片裁剪」：选比例或区域后导出。',
         imageRotate: '「旋转/镜像」：纠正方向或镜像后导出。',
         imageFavicon: '「Favicon 生成」：从一图生成多尺寸站点图标。',
+        imageAppIcon: '「全平台 App 图标生成」：一键打包 iOS Xcode、Google Play、Android mipmap/Adaptive 与 Web 图标。',
         imagePlaystore: '「Google Play 图标生成」：导出符合 Play 要求的图标。',
         imageAppstore: '「App Store 图标生成」：导出符合 App Store 要求的图标。',
+        imageStoreGraphics: '「商店置顶大图与截图」：导出 Google Play 1024×500 及 App Store 截图尺寸。',
         imagePreview: '「图片预览」：本机查看、元信息与缩放，不上传。',
         imageBatch: '「批处理规格表」：按规格表对图片逐行处理（本地）。',
         imageGif: '「GIF 压缩」：在浏览器里压缩并调节 GIF 参数。',
@@ -1330,10 +1364,14 @@ const translations = {
         '「图片旋转/镜像」页（{{currentUrl}}）。用途：改方向/镜像后导出。{{transformSummary}}，输出 {{outputFormat}}，文件 {{fileCount}}。勿在聊天中处理图。参数：`r`、`fh`/`fv`、`q`、`f` 等。回复语言与用户一致即可。',
       imageFavicon:
         '「Favicon 生成」页（{{currentUrl}}）。用途：一图多尺寸图标。说明常见用途。选项 {{optionsSummary}}，文件 {{fileCount}}。参数：`sizes`、`ico`。回复语言与用户一致即可。',
+      imageAppIcon:
+        '「全平台 App 图标生成」页（{{currentUrl}}）。可一键打包 iOS Xcode AppIcon.appiconset、Google Play 512×512、Android mipmap/Adaptive 与 Web 图标。当前：{{optionsSummary}}，文件数 {{fileCount}}。回复语言与用户一致。',
       imagePlaystore:
         '「Play 512 图标」页（{{currentUrl}}）。用途：按商店要求导出单张图标。提醒要求：512×512 PNG、sRGB、不超过 1024 KB。{{optionsSummary}}，{{fileCount}}。本页无 URL 项，仅分享路径。勿在聊天里当真的图标交付。回复语言与用户一致即可。',
       imageAppstore:
         '「App 1024 图标」页（{{currentUrl}}）。用途：营销用方形图标。{{optionsSummary}}，{{fileCount}}。无 URL 项。回复语言与用户一致即可。',
+      imageStoreGraphics:
+        '「商店置顶大图与截图」页（{{currentUrl}}）。内置 Google Play 1024×500 Feature Graphic、App Store iPhone/iPad 与 Chrome 商店尺寸预设。当前：{{optionsSummary}}，文件数 {{fileCount}}。回复语言与用户一致。',
       imagePreview:
         '「图片预览」页（{{currentUrl}}）。用途：本机看缩略/元信息/缩放。已选 {{fileCount}} 个文件。勿声称你「看过」其私有文件。参数：`z`、`i` 等。回复语言与用户一致即可。',
       imageBatch:
@@ -1404,10 +1442,14 @@ const translations = {
       rotateDesc: '批量旋转与镜像，快速修正方向，便于发布与素材整理。',
       faviconTitle: 'Favicon 图标生成',
       faviconDesc: '从一张图导出多尺寸 PNG favicon，居中裁方，可直接用于站点与演示项目。',
+      appIconTitle: '全平台 App 图标生成',
+      appIconDesc: '一次上传打包 iOS Xcode、Google Play 512×512、Android mipmap/Adaptive 与 Web 图标。',
       playstoreTitle: 'Google Play 图标生成',
-      playstoreDesc: '一键导出 512×512 Play 商店图标，居中裁方，无需本地设计工具链。',
+      playstoreDesc: '一键导出 512×512 sRGB Play 商店图标及 Android mipmap/Adaptive 包，支持底色与安全留白。',
       appstoreTitle: 'App Store 图标生成',
-      appstoreDesc: '生成 1024×1024 App Store 图标（裁方、无透明），在浏览器内完成合规导出。',
+      appstoreDesc: '生成 1024×1024 无透明通道 App Store 图标及 Xcode AppIcon.appiconset 压缩包。',
+      storeGraphicsTitle: '商店置顶图与截图',
+      storeGraphicsDesc: '快速生成 Google Play 1024×500 置顶大图、App Store 手机/平板截图与 Chrome 商店宣传图。',
       cssMinifyTitle: 'CSS 压缩',
       cssMinifyDesc: '粘贴或上传 CSS，基础/激进压缩并即时预览，减轻样式体积。',
       cssBeautifyTitle: 'CSS 解压',
@@ -1647,6 +1689,14 @@ const translations = {
       results: '结果',
       errTooLarge: '压缩后仍超过 1024 KB，无法作为 Play 图标保存。请换一张更简单的图片。',
       errGenerate: '无法生成图标。',
+    },
+    appIcon: {
+      title: '全平台 App 图标生成（iOS & Android）',
+      desc: '上传一张源图，浏览器本地一键生成 Xcode AppIcon.appiconset、Google Play 512×512、Android mipmap/Adaptive 与 Web/PWA 全套图标。',
+    },
+    storeGraphics: {
+      title: '应用商店置顶大图与截图尺寸工具',
+      desc: '一键生成 Google Play 1024×500 置顶图（Feature Graphic）、App Store iPhone/iPad 宣传截图与 Chrome 商店宣传图，支持模糊铺底防变形。',
     },
     appstore: {
       title: 'App Store 图标生成',

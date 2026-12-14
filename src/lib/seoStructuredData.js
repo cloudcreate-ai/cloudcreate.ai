@@ -49,6 +49,44 @@ const ROUTE_HOWTO = {
           ],
         },
 
+  '/image/app-icon': (lang) =>
+    lang === 'zh'
+      ? {
+          name: '如何一键生成 iOS 与 Android 全平台 App 图标包',
+          steps: [
+            '上传一张高清源图（建议 ≥1024×1024 PNG/JPEG/WebP），页面会立即展示 iOS 圆角、Google Play、Android 圆形安全区与桌面 60px 实时预览。',
+            '按需切换填满裁方（Cover）或完整保留（Contain），设置背景填充色与安全区留白百分比，避免 Logo 被系统蒙版裁边。',
+            '勾选目标平台（Xcode AppIcon.appiconset、Google Play 512×512、Android mipmap/Adaptive、Web/PWA），点击一键打包 ZIP 下载。',
+          ],
+        }
+      : {
+          name: 'How to generate iOS and Android app icons from one image',
+          steps: [
+            'Upload one high-resolution master image (1024×1024+ recommended) to preview iOS squircle, Google Play, Android adaptive circle, and 60px home-screen masks live.',
+            'Choose Cover or Contain fit, set your background color (automatically opaque for Apple App Store), and adjust safe padding so corners never clip.',
+            'Select your target bundles (Xcode AppIcon.appiconset, Google Play 512×512, Android mipmap/Adaptive, Web/PWA) and download one ready-to-use ZIP.',
+          ],
+        },
+
+  '/image/store-graphics': (lang) =>
+    lang === 'zh'
+      ? {
+          name: '如何制作 Google Play 1024×500 置顶大图与应用商店截图',
+          steps: [
+            '上传一张或多张宣传素材或原始截图。',
+            '选择官方商店尺寸预设（如 Google Play Feature Graphic 1024×500、App Store iPhone 6.9"/6.7"/6.5"、iPad Pro 13" 或 Chrome 商店横幅）。',
+            '选择适配模式（模糊铺底不裁切、铺满裁切 Cover 或纯色留边 Contain）及 PNG/JPEG 格式，点击生成并单张或打包 ZIP 下载。',
+          ],
+        }
+      : {
+          name: 'How to create a 1024×500 Google Play Feature Graphic and store screenshots',
+          steps: [
+            'Upload one or more promo artworks or raw device screenshots.',
+            'Pick an official store preset (Google Play 1024×500 Feature Graphic, App Store iPhone 6.9"/6.7"/6.5", iPad Pro 13", or Chrome Web Store tiles).',
+            'Choose a fit mode (Blur backdrop, Fill & crop, or Solid background) and PNG/JPEG format, then export individually or as a ZIP.',
+          ],
+        },
+
   '/image/playstore': (lang) =>
     lang === 'zh'
       ? {
@@ -500,28 +538,64 @@ const ROUTE_PARAM_GUIDES = {
           { label: 'Output format & quality', desc: 'Keeps the source format by default. For lossy formats (JPEG/WebP/AVIF), use quality 85–95 to preserve detail.' },
         ],
 
+  '/image/app-icon': (lang) =>
+    lang === 'zh'
+      ? [
+          { label: '裁切与适配（Cover / Contain）', desc: 'Cover 居中填满正方形；Contain 完整保留非正方形或宽幅 Logo，并用所选背景色补齐四周。' },
+          { label: '背景底色与去透明通道', desc: 'iOS AppIcon.appiconset 会自动使用不透明底色去除 Alpha 通道，防止 App Store Connect 审核报错。' },
+          { label: '安全区留白（0%–30%）', desc: '为图标四周增加视觉呼吸空间，防止 Android 圆形蒙版或 iOS 圆角切掉 Logo 边角。' },
+          { label: 'Xcode 与 Android 目录结构', desc: 'ZIP 内直接包含可直接拖入 Xcode 的 AppIcon.appiconset（含 Contents.json）以及 Android res/mipmap-* 与 Adaptive XML。' },
+        ]
+      : [
+          { label: 'Fit mode (Cover / Contain)', desc: 'Cover fills the square edge-to-edge; Contain keeps non-square logos intact on top of your chosen background color.' },
+          { label: 'Opaque background & alpha removal', desc: 'iOS AppIcon.appiconset exports always flatten transparency onto your chosen background to prevent App Store Connect alpha errors.' },
+          { label: 'Safe padding (0%–30%)', desc: 'Adds breathing room around your logo so circular Android masks and iOS squircles never clip key artwork.' },
+          { label: 'Drop-in Xcode & Android folders', desc: 'Outputs a ready-to-drop AppIcon.appiconset (with Contents.json) alongside Android res/mipmap-* and Adaptive Icon XML.' },
+        ],
+
+  '/image/store-graphics': (lang) =>
+    lang === 'zh'
+      ? [
+          { label: 'Google Play 置顶大图（1024×500）', desc: 'Google Play Console 上架必填的 1024×500 横幅（无透明通道 24 位 PNG 或 JPEG），用于商店页顶部与推荐位展示。' },
+          { label: 'App Store iPhone / iPad 官方尺寸', desc: '覆盖最新 iPhone 6.9"（1320×2868）、6.7"（1290×2796）、6.5"（1242×2688）及 iPad Pro 13"（2064×2752），支持竖屏/横屏切换。' },
+          { label: '模糊铺底（Blur backdrop）', desc: '将原图完整居中保留，同时用同色系高斯模糊原图铺满背景，避免比例不同时画面被裁切或产生突兀黑边。' },
+          { label: '铺满裁切（Cover）与纯色留边（Contain）', desc: 'Cover 按目标比例居中裁剪填满；Contain 配合自定义背景色和内边距，适合带文字的宣传图。' },
+        ]
+      : [
+          { label: 'Google Play Feature Graphic (1024×500)', desc: 'Required 1024×500 opaque PNG or JPEG banner displayed at the top of your Google Play listing and promotional placements.' },
+          { label: 'App Store iPhone & iPad presets', desc: 'Includes official iPhone 6.9" (1320×2868), 6.7" (1290×2796), 6.5" (1242×2688), and iPad Pro 13" (2064×2752) sizes with portrait/landscape toggle.' },
+          { label: 'Blur backdrop fit', desc: 'Keeps your entire screenshot or artwork uncropped in the center while filling sidebars with a soft blurred ambient version of the image.' },
+          { label: 'Fill & crop (Cover) / Solid background', desc: 'Cover fills edge-to-edge by center cropping; Solid background pairs with custom color and padding for clean branded framing.' },
+        ],
+
   '/image/playstore': (lang) =>
     lang === 'zh'
       ? [
-          { label: '尺寸与裁方（512×512）', desc: '非正方形源图自动按中心区域裁成 1:1 正方形，再高质量缩放到 512×512 像素。' },
-          { label: '色彩空间（sRGB PNG）', desc: '像素统一转换到标准 sRGB 并写入 PNG sRGB 块，避免 Play Console 广色域色偏或拒审。' },
-          { label: '体积上限（≤1024 KB）', desc: '先尝试无损 PNG 编码，仅当超过 1024 KB 时自动按需微调色深确保体积合规。' },
+          { label: '尺寸与裁方（512×512）', desc: '支持 Cover 居中裁方或 Contain 完整保留非正方形 Logo，再高质量缩放到 512×512 像素。' },
+          { label: '背景色与安全区留白', desc: '支持保留透明或填充自定义背景色，并调节 0%–30% 安全边距，配合圆形/圆角蒙版预览检查防裁边。' },
+          { label: '色彩空间与体积上限（sRGB PNG ≤1024 KB）', desc: '像素统一转换到 sRGB 并写入 PNG sRGB 块；超出 1024 KB 时自动按需微调色深确保 Play Console 校验通过。' },
+          { label: 'Android mipmap + Adaptive 打包', desc: '除单张 512×512 图标外，还可一键导出包含 mdpi–xxxhdpi 与 Adaptive Foreground/XML 的 Android 资源压缩包。' },
         ]
       : [
-          { label: 'Dimensions (512×512)', desc: 'Non-square images are automatically center-cropped to 1:1 and scaled with high-quality resampling to 512×512 px.' },
-          { label: 'Color space (sRGB PNG)', desc: 'Pixels are converted to sRGB and tagged with a standard PNG sRGB chunk for consistent Play Store rendering.' },
-          { label: 'Size cap (≤1024 KB)', desc: 'Tries lossless PNG first and only applies gentle bit-depth reduction if the file exceeds Google Play’s 1024 KB limit.' },
+          { label: 'Dimensions & fit (512×512)', desc: 'Use Cover for edge-to-edge center crop or Contain to preserve non-square logos cleanly at 512×512 px.' },
+          { label: 'Background & safe padding', desc: 'Keep transparent or pick a solid background color, then tune 0%–30% safe padding while checking rounded and circular mask previews.' },
+          { label: 'Color space & size cap (sRGB PNG ≤1024 KB)', desc: 'Converts pixels to sRGB, writes a PNG sRGB chunk, and keeps files under Google Play’s 1024 KB limit automatically.' },
+          { label: 'Android mipmap + Adaptive ZIP', desc: 'Download either the single 512×512 PNG or a complete Android res/mipmap-* + Adaptive Icon ZIP.' },
         ],
 
   '/image/appstore': (lang) =>
     lang === 'zh'
       ? [
-          { label: '尺寸（1024×1024）', desc: '自动居中裁方并导出标准 1024×1024 营销图标，满足 App Store Connect 要求。' },
-          { label: '无透明通道（No Alpha）', desc: '自动去除透明像素（铺底合并为不透明 PNG），避免上传 Xcode / App Store Connect 时因 Alpha 通道被拒。' },
+          { label: '尺寸与适配（1024×1024）', desc: '支持 Cover 填满或 Contain 完整保留 Logo，并导出标准 1024×1024 App Store 营销图标。' },
+          { label: '去除透明通道（自定义不透明底色）', desc: '自由选择白/黑/深灰或任意自定义底色合并透明像素，彻底解决 App Store Connect 上传透明通道报错。' },
+          { label: '安全区留白与 60px 预览', desc: '调节 0%–30% 内边距并通过 iOS 超椭圆圆角与 60px 主屏幕缩略预览检查细节可读性。' },
+          { label: 'Xcode AppIcon.appiconset 打包', desc: '可一键下载含全套 iPhone/iPad 多倍图与 Contents.json 的 AppIcon.appiconset 压缩包，直接拖入 Xcode。' },
         ]
       : [
-          { label: 'Dimensions (1024×1024)', desc: 'Center-crops to a 1:1 square and exports at 1024×1024 px for App Store Connect.' },
-          { label: 'No transparency (Opaque PNG)', desc: 'Flattens transparent pixels onto a solid background so App Store Connect validation passes without alpha-channel errors.' },
+          { label: 'Dimensions & fit (1024×1024)', desc: 'Choose Cover or Contain framing and export an official 1024×1024 App Store marketing icon.' },
+          { label: 'Remove alpha channel (custom opaque fill)', desc: 'Flattens transparent pixels onto your chosen solid color so App Store Connect validation passes without transparency errors.' },
+          { label: 'Safe padding & 60px check', desc: 'Tune 0%–30% padding while previewing the iOS squircle mask and 60px Home Screen legibility.' },
+          { label: 'Xcode AppIcon.appiconset ZIP', desc: 'Export a complete AppIcon.appiconset bundle with Contents.json ready to drag straight into Xcode.' },
         ],
 
   '/image/gif': (lang) =>
@@ -848,6 +922,76 @@ const ROUTE_FAQS = {
             question: 'Can I keep the original format when rotating?',
             answer:
               'Yes. By default the tool keeps each image’s original format, or you can convert to JPEG, PNG, WebP, or AVIF and adjust output quality.',
+          },
+        ],
+
+  '/image/app-icon': (lang) =>
+    lang === 'zh'
+      ? [
+          {
+            question: '生成的 ZIP 里包含哪些 iOS 和 Android 文件？',
+            answer:
+              '可按需包含 Xcode AppIcon.appiconset（含 1024×1024 与可选全套 18 张多倍图 + Contents.json）、Google Play 512×512 sRGB PNG、Android res/mipmap-mdpi 到 xxxhdpi 图标及 Adaptive Icon 前景层与 XML，以及 Web/PWA 图标。',
+          },
+          {
+            question: '源图带透明背景，同时导出 iOS 和 Android 会冲突吗？',
+            answer:
+              '不会。iOS App Store 图标会自动铺上所选不透明底色去除 Alpha 通道，而 Android Adaptive 前景层会自动保留透明并按安全区缩放，同时生成对应背景色 XML。',
+          },
+          {
+            question: '我的应用图标设计稿会上传到服务器吗？',
+            answer: '不会。所有缩放、sRGB 标记、XML 生成和 ZIP 打包全部在你的浏览器本地完成。',
+          },
+        ]
+      : [
+          {
+            question: 'What files are included in the all-in-one App Icon ZIP?',
+            answer:
+              'Depending on your toggles, it includes Xcode AppIcon.appiconset (1024×1024 + optional 18 legacy PNGs + Contents.json), Google Play 512×512 sRGB PNG, Android res/mipmap-mdpi through xxxhdpi + Adaptive foreground/XML, and Web/PWA icons.',
+          },
+          {
+            question: 'Can I upload a transparent PNG for both iOS and Android?',
+            answer:
+              'Yes. iOS icons are automatically flattened onto your selected solid background to remove alpha channels, while Android Adaptive foreground layers keep transparency inside the safe zone.',
+          },
+          {
+            question: 'Is my app icon artwork uploaded to any server?',
+            answer: 'No. Every resize, sRGB tag, manifest file, and ZIP archive is created 100% locally in your browser.',
+          },
+        ],
+
+  '/image/store-graphics': (lang) =>
+    lang === 'zh'
+      ? [
+          {
+            question: 'Google Play 置顶大图（Feature Graphic）有什么硬性规格？',
+            answer:
+              'Google Play 要求置顶大图精确为 1024×500 像素，格式为 JPEG 或无透明通道的 24 位 PNG，体积不超过 15 MB。本工具会自动输出不透明 1024×500 图片确保直接过审。',
+          },
+          {
+            question: '原图比例和商店要求不一致（比如 16:9 或竖屏截图）怎么办？',
+            answer:
+              '推荐使用「模糊铺底（Blur backdrop）」模式，既能完整保留主体画面不被裁切，又能用柔化背景自然填满 1024×500 或 6.9" iPhone 目标尺寸。',
+          },
+          {
+            question: '支持批量调整多张 App Store 截图并打包下载吗？',
+            answer: '支持。一次拖入多张截图，选好目标设备尺寸与适配模式后一键批量生成，完成后可单张下载或一键打包 ZIP。',
+          },
+        ]
+      : [
+          {
+            question: 'What are the exact Google Play Feature Graphic requirements?',
+            answer:
+              'Google Play requires an exact 1024×500 px JPEG or opaque 24-bit PNG (no alpha channel) under 15 MB. This tool exports opaque 1024×500 assets ready for Play Console.',
+          },
+          {
+            question: 'What if my screenshot or banner has a different aspect ratio?',
+            answer:
+              'Use Blur backdrop mode to keep your full image uncropped in the center while filling the extra space with a matching blurred background — or switch to Fill & crop (Cover) or Solid background (Contain).',
+          },
+          {
+            question: 'Can I batch resize multiple App Store or Google Play screenshots?',
+            answer: 'Yes. Drop multiple screenshots at once, pick your target store preset, preview each result, and download them all as a ZIP locally in your browser.',
           },
         ],
 

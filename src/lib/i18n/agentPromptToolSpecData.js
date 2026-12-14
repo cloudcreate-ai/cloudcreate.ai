@@ -69,6 +69,14 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_EN = {
     interpolate: 'currentUrl; summary (compression/options digest).',
     urlQuery: 'fps|tfps; scale|sc; pal|palette; dith|d; obg|merge; acc|accurate.',
   },
+  imageAppIcon: {
+    interpolate: 'currentUrl; optionsSummary; fileCount.',
+    urlQuery: 'No prefill query.',
+  },
+  imageStoreGraphics: {
+    interpolate: 'currentUrl; optionsSummary; fileCount.',
+    urlQuery: 'preset (play-feature|ios-iphone-69|...); fit (blur|cover|contain).',
+  },
   markdown: {
     interpolate: 'currentUrl.',
     urlQuery: 'No useful prefill — path only.',
@@ -232,6 +240,14 @@ export const AGENT_PROMPT_TOOL_SPEC_DETAIL_ZH = {
   imageGif: {
     interpolate: 'currentUrl、summary（压缩/选项摘要）。',
     urlQuery: 'fps|tfps；scale|sc；pal|palette；dith|d；obg|merge；acc|accurate。',
+  },
+  imageAppIcon: {
+    interpolate: 'currentUrl、optionsSummary、fileCount。',
+    urlQuery: '无预填 query。',
+  },
+  imageStoreGraphics: {
+    interpolate: 'currentUrl、optionsSummary、fileCount。',
+    urlQuery: 'preset（play-feature|ios-iphone-69 等）；fit（blur|cover|contain）。',
   },
   markdown: {
     interpolate: 'currentUrl。',

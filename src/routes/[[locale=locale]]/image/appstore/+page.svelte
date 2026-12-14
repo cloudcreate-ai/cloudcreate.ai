@@ -1,14 +1,16 @@
 <script>
   /**
-   * App Store 图标生成 - 1024×1024 PNG（Apple 要求）
+   * App Store 图标生成 - 1024×1024 不透明 PNG + 自定义底色/安全区留白 + Xcode AppIcon.appiconset 打包
    */
   import { onDestroy } from 'svelte';
   import { t, locale } from '$lib/i18n.js';
+  import { localePath } from '$lib/localePath.js';
   import { filterImageFiles, downloadBlob } from '$lib/batchHelpers.js';
-  import { generateAppStoreIcon } from '$lib/appStoreIcon.js';
+  import { generateFramedAppStoreIcon, generateXcodeAppIconZip } from '$lib/storeIconEngine.js';
   import { getImageDimensions, formatFileSize } from '$lib/imageProcessor.js';
   import ToolPageHeader from '$lib/components/ToolPageHeader.svelte';
   import FileDropZone from '$lib/components/FileDropZone.svelte';
+  import IconFramingControls from '$lib/components/image/IconFramingControls.svelte';
   import { page } from '$app/stores';
   import { get } from 'svelte/store';
   import { registerAgentPrompt } from '$lib/stores/agentPromptStore.js';
@@ -19,11 +21,16 @@
   let sourcePreviewUrl = $state(null);
   let sourceWidth = $state(null);
   let sourceHeight = $state(null);
+  let fitMode = $state(/** @type {'cover'|'contain'} */ ('cover'));
+  let bgColor = $state('#ffffff');
+  let paddingPercent = $state(0);
   let result = $state(null);
   let processing = $state(false);
+  let exportingZip = $state(false);
   let error = $state('');
   let previewOpen = $state(false);
   let generateToken = 0;
+  let regenTimer = null;
 
   const isZh = $derived(
     $page.params.locale === 'zh' || ($page.params.locale !== 'en' && $locale === 'zh'),
@@ -34,11 +41,14 @@
 
   $effect(() => {
     void sourceFile;
+    void fitMode;
+    void bgColor;
+    void paddingPercent;
     return registerAgentPrompt({
       templateKey: 'agentPrompt.imageAppstore',
       getParams: () => ({
         currentUrl: get(page).url.href,
-        optionsSummary: '1024×1024 PNG square no transparency',
+        optionsSummary: `1024×1024 opaque PNG, fit=${fitMode}, bg=${bgColor}, pad=${paddingPercent}%`,
         fileCount: sourceFile ? '1' : '0',
       }),
     });
@@ -63,6 +73,14 @@
     await generate();
   }
 
+  function scheduleRegenerate() {
+    if (!sourceFile) return;
+    clearTimeout(regenTimer);
+    regenTimer = setTimeout(() => {
+      void generate();
+    }, 120);
+  }
+
   async function generate() {
     if (!sourceFile) {
       error = t('common.errAddOne');
@@ -71,11 +89,14 @@
     const token = ++generateToken;
     error = '';
     processing = true;
-    result?.previewUrl && URL.revokeObjectURL(result.previewUrl);
-    result = null;
     try {
-      const r = await generateAppStoreIcon(sourceFile);
+      const r = await generateFramedAppStoreIcon(sourceFile, {
+        fitMode,
+        bgColor,
+        paddingPercent,
+      });
       if (token !== generateToken) return;
+      result?.previewUrl && URL.revokeObjectURL(result.previewUrl);
       result = {
         ...r,
         previewUrl: URL.createObjectURL(r.blob),
@@ -95,7 +116,27 @@
     downloadBlob(result.blob, result.name);
   }
 
+  async function downloadXcodePack() {
+    if (!sourceFile || exportingZip) return;
+    exportingZip = true;
+    error = '';
+    try {
+      const pack = await generateXcodeAppIconZip(sourceFile, {
+        fitMode,
+        bgColor,
+        paddingPercent,
+        includeLegacy: true,
+      });
+      downloadBlob(pack.blob, pack.name);
+    } catch (e) {
+      error = e?.message || 'Generate failed';
+    } finally {
+      exportingZip = false;
+    }
+  }
+
   function clear() {
+    clearTimeout(regenTimer);
     generateToken += 1;
     sourcePreviewUrl && URL.revokeObjectURL(sourcePreviewUrl);
     result?.previewUrl && URL.revokeObjectURL(result.previewUrl);
@@ -110,6 +151,7 @@
   }
 
   onDestroy(() => {
+    clearTimeout(regenTimer);
     generateToken += 1;
     sourcePreviewUrl && URL.revokeObjectURL(sourcePreviewUrl);
     result?.previewUrl && URL.revokeObjectURL(result.previewUrl);
@@ -125,7 +167,13 @@
   <ToolPageHeader titleKey="appstore.title" descKey="appstore.desc" />
 
   <section class="workspace-content-block">
-    <p class="text-xs text-surface-500-500 m-0 mb-3">{t('appstore.spec')}</p>
+    <p class="text-xs text-surface-500-500 m-0 mb-3">
+      {t('appstore.spec')}
+      <span class="mx-2 opacity-40">·</span>
+      <a class="text-primary-500" href={localePath($page.url.pathname, '/image/app-icon')}>
+        {isZh ? '同时生成 iOS + Android 全套图标 →' : 'Need iOS + Android full pack? →'}
+      </a>
+    </p>
     <FileDropZone
       multiple={false}
       onFilesAdd={handleFiles}
@@ -157,6 +205,15 @@
     {/if}
   </section>
 
+  <IconFramingControls
+    {isZh}
+    bind:fitMode
+    bind:bgColor
+    bind:paddingPercent
+    allowTransparent={false}
+    onChange={scheduleRegenerate}
+  />
+
   {#if error}
     <p class="text-sm text-error-500 mb-4">{error}</p>
   {/if}
@@ -167,11 +224,22 @@
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-base font-medium m-0">{t('appstore.results')}</h2>
           <span class="spec-badge">✓ 1024×1024</span>
-          <span class="spec-badge">✓ PNG (No Alpha)</span>
+          <span class="spec-badge">✓ sRGB PNG (No Alpha)</span>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button class="btn btn-sm preset-outlined-surface-200-800" onclick={openPreview}>{t('common.preview')}</button>
-          <button class="btn btn-sm preset-filled-primary-500" onclick={download}>{t('common.download')}</button>
+          <button
+            class="btn btn-sm preset-outlined-surface-200-800"
+            onclick={downloadXcodePack}
+            disabled={exportingZip}
+          >
+            {exportingZip
+              ? t('common.processing')
+              : (isZh ? '下载 Xcode AppIcon.appiconset ZIP' : 'Download Xcode AppIcon.appiconset ZIP')}
+          </button>
+          <button class="btn btn-sm preset-filled-primary-500" onclick={download}>
+            {isZh ? '下载 1024×1024 PNG' : 'Download 1024×1024 PNG'}
+          </button>
         </div>
       </div>
       <div class="p-4 flex flex-wrap items-center gap-6">
@@ -185,14 +253,25 @@
           <button type="button" class="block p-0 border-0 bg-transparent cursor-pointer" onclick={openPreview} aria-label={t('common.preview')}>
             <img src={result.previewUrl} alt="" class="w-28 h-28 object-contain ios-mask-preview" />
           </button>
-          <span class="text-[11px] text-surface-500-500">{isZh ? 'iOS 圆角效果模拟' : 'iOS rounded mask preview'}</span>
+          <span class="text-[11px] text-surface-500-500">{isZh ? 'iOS 圆角效果模拟' : 'iOS squircle preview'}</span>
         </div>
-        <div class="flex flex-col gap-1 min-w-0">
+        <div class="icon-preview-box">
+          <button type="button" class="block p-0 border-0 bg-transparent cursor-pointer" onclick={openPreview} aria-label={t('common.preview')}>
+            <img src={result.previewUrl} alt="" class="w-15 h-15 object-contain ios-mask-preview" />
+          </button>
+          <span class="text-[11px] text-surface-500-500">{isZh ? '主屏幕 60px 清晰度' : 'Home screen 60px check'}</span>
+        </div>
+        <div class="flex flex-col gap-1 min-w-0 flex-1">
           <span class="text-sm font-medium">{result.name}</span>
-          <span class="text-xs text-surface-500-500">{formatFileSize(result.blob.size)} · 1024×1024 PNG</span>
+          <span class="text-xs text-surface-500-500">{formatFileSize(result.blob.size)} · 1024×1024 PNG · No Alpha</span>
           <span class="text-xs text-surface-500-500">
-            {isZh ? '导出文件保持直角且无透明通道，iOS 系统会自动裁切圆角。' : 'Export stays full-bleed opaque square; iOS applies the system mask automatically.'}
+            {isZh
+              ? '透明背景已自动合成到所选底色，彻底避免 App Store Connect 透明通道拒审。'
+              : 'Transparent areas are flattened onto your chosen background to prevent App Store Connect alpha-channel rejections.'}
           </span>
+          <a class="text-xs text-primary-500 mt-1" href={localePath($page.url.pathname, '/image/store-graphics')}>
+            {isZh ? '下一步：调整 App Store iPhone / iPad 宣传截图 →' : 'Next step: Resize App Store iPhone / iPad screenshots →'}
+          </a>
         </div>
       </div>
     </section>
@@ -230,5 +309,9 @@
     border-radius: 22.37%;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .w-15 {
+    width: 60px;
+    height: 60px;
   }
 </style>
